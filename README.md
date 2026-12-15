@@ -30,4 +30,4 @@ Cloudflare Pages project `etiquettea` builds the `main` branch with root directo
 
 The `DB` binding uses D1. Migrations `0000` through `0003` have already been applied to production. Do not run them again blindly or seed production with test votes, comments, or likes. Local tests use an isolated in-memory SQLite database.
 
-See [COMMUNITY_OPERATIONS.md](COMMUNITY_OPERATIONS.md), [IMAGE_CREDITS.md](IMAGE_CREDITS.md), and [GROWTH_PLAN.md](GROWTH_PLAN.md) for moderation, photography, and audience development notes.
+See [COMMUNITY_OPERATIONS.md](COMMUNITY_OPERATIONS.md), [IMAGE_CREDITS.md](IMAGE_CREDITS.md), and [GROWTH_PLAN.md](GROWTH_PLAN.md) for moderation, photography, and audience development notes. [OUTREACH_PLAN.md](OUTREACH_PLAN.md) contains platform research and ready post drafts; [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) records the request audit and remaining account dependencies.

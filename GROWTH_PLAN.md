@@ -2,6 +2,8 @@
 
 Primary address: https://etiquettea.com/
 
+December 15, 2026 update: Search Console ownership is verified, the sitemap was processed successfully with 26 discovered pages, and homepage URL Inspection reports Page is indexed. This does not mean every discovered page is indexed. Cloudflare Web Analytics is newly enabled; older request counts cannot recover historical visitor counts. The dinner bill calculator and RSS feed are live. Use [OUTREACH_PLAN.md](OUTREACH_PLAN.md) for the current platform shortlist, posting rules and tailored drafts, and [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for the dated implementation audit.
+
 ## Product loop
 
 1. Read one short question and choose one A/B/C/D answer directly on the homepage.
@@ -20,7 +22,7 @@ Review each week: which question gets search clicks, which shared topic brings g
 
 ## A manageable publishing routine
 
-- Day 1: verify Search Console, submit `/sitemap.xml`, and share one driving question on an account you already use.
+- Day 1: Search Console verification and `/sitemap.xml` submission are complete. Publish one prepared question from an identified, authorized social account.
 - Days 2–3: invite a small relevant audience to discuss the question; listen for missing context. Share only where the community permits self-promotion, and disclose that you run the site.
 - Days 4–7: improve one existing guide based on the questions people actually ask. Keep the homepage short. Review indexing issues and working share links.
 - Days 8–14: publish one substantial, useful new guide if a clear unanswered need emerges. Share one different existing question. Compare actual clicks and participation with the first week.

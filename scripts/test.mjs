@@ -252,4 +252,12 @@ assert.equal((await worker.fetch(req('/favicon.svg'),{DB})).status,200);
 assert.ok(home.includes('google-site-verification'));
 assert.ok(home.includes('href="https://wa.me/?text='));
 
+// Custom domains receive one edge-injected beacon; only the advanced Worker preview renders its own.
+const previewAnalyticsResponse=await worker.fetch(new Request('https://etiquettea.pages.dev/'),{DB});
+const previewAnalyticsHtml=await previewAnalyticsResponse.text();
+assert.equal((previewAnalyticsHtml.match(/static\.cloudflareinsights\.com/g)||[]).length,1);
+const primaryAnalyticsHtml=await(await worker.fetch(new Request('https://etiquettea.com/'),{DB})).text();
+assert.equal((primaryAnalyticsHtml.match(/static\.cloudflareinsights\.com/g)||[]).length,0,'Primary host relies on edge injection, preventing duplicate page views');
+assert.equal((home.match(/static\.cloudflareinsights\.com/g)||[]).length,0,'Local tests do not send analytics');
+
 console.log('PASS: English pages, embedded scripts, SQL vote counts, persistence across requests, duplicate protection, input and origin validation, honest database failure, 404 and sitemap.');
