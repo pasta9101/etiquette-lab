@@ -8,7 +8,11 @@ const sqlite=new DatabaseSync(':memory:');sqlite.exec(await readFile('drizzle/00
 const DB={prepare(sql){let args=[];const statement=sqlite.prepare(sql);return {bind(...a){args=a;return this},async run(){return statement.run(...args)},async all(){return {results:statement.all(...args)}},async first(){return statement.get(...args)||null}}}};
 const origin='https://example.test';
 const req=(path,init={})=>new Request(origin+path,init);
-for(const path of ['/','/about','/privacy','/contact','/methodology','/terms','/poll/split-bill','/poll/read-receipt']){const r=await worker.fetch(req(path),{DB});assert.equal(r.status,200,path);const html=await r.text();assert.ok(!/[?-?]/.test(html),path+' is English');for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Script(m[1]);}
+const contentPaths=['/','/about','/privacy','/contact','/methodology','/terms','/poll/split-bill','/poll/read-receipt','/guides','/guides/split-the-bill-fairly','/guides/set-a-clear-response-boundary','/guides/ask-before-posting-photos'];
+const links=new Set();
+for(const path of contentPaths){const r=await worker.fetch(req(path),{DB});assert.equal(r.status,200,path);const html=await r.text();assert.ok(!/[가-힣]/.test(html),path+' is English');for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Script(m[1]);for(const m of html.matchAll(/href="(\/[^"\s]*)"/g))links.add(m[1].split('#')[0]);}
+for(const path of links)assert.equal((await worker.fetch(req(path||'/'),{DB})).status,200,'Internal link: '+path);
+const sitemap=await (await worker.fetch(req('/sitemap.xml'),{DB})).text();for(const path of contentPaths.filter(p=>p.startsWith('/guides')))assert.ok(sitemap.includes(path),'Sitemap: '+path);
 assert.equal((await worker.fetch(req('/missing'),{DB})).status,404);
 assert.equal((await worker.fetch(req('/api/polls/not-real'),{DB})).status,404);
 let r=await worker.fetch(req('/api/polls/split-bill'),{DB});let d=await r.json();assert.equal(d.total,0);const cookie=r.headers.get('set-cookie').split(';')[0];
