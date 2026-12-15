@@ -3,5 +3,13 @@
   "name": "etiquette-lab",
   "main": "worker/index.js",
   "compatibility_date": "2026-12-14",
-  "workers_dev": true
+  "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "etiquette-lab-votes",
+      "database_id": "ee82cff4-d7a1-4335-bbaa-95c2dc049774",
+      "migrations_dir": "drizzle"
+    }
+  ]
 }
