@@ -2,7 +2,7 @@ export const guides = [
   {
     id: 'split-the-bill-fairly',
     category: 'Dining',
-    title: 'A fair dinner bill starts before the check arrives',
+    title: 'How to split a dinner bill fairly when friends order differently',
     deck: 'Three ways to split a group bill, a worked example, and words for raising the question without making it personal.',
     pollIds: ['split-bill'],
     body: `<p>Four friends finish dinner. One reaches for a calculator. Another says, “Let’s just split it evenly.” The disagreement is not necessarily about arithmetic. They may be answering different questions: What is quickest? What matches what each person ordered? What did everyone believe they had agreed to?</p>
@@ -56,7 +56,7 @@ export const guides = [
   {
     id: 'ask-before-posting-photos',
     category: 'Digital life',
-    title: 'Before posting the group photo, ask a better question',
+    title: 'Group photo etiquette: ask before posting or tagging friends',
     deck: 'A practical guide to the audience, tags, location, and removal requests behind a simple “Can I share this?”',
     pollIds: ['group-photo'],
     body: `<p>Everyone smiled for the camera. That answers one question: they were willing to be in that photo at that moment. It may leave another question unanswered: where will the photo appear, and who will see it?</p>

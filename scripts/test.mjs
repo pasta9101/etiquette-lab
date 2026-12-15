@@ -33,7 +33,12 @@ assert.ok(home.includes('Popular dilemmas'));
 assert.ok(home.includes('2 responses'));
 assert.equal((home.match(/class="category-tile"/g)||[]).length,6);
 assert.ok(home.indexOf('id="categories"')>home.indexOf('id="surveys"'));
-assert.ok(home.includes('/images/left-lane-hero.jpg'));
+assert.ok(home.includes('/images/highway-night-photo.jpg'));
+assert.equal((home.match(/type="radio"/g)||[]).length,4,'Vote directly on the homepage');
+assert.ok(home.includes('id="after-vote" hidden'));
+assert.ok(home.includes('class="poll-context" hidden'));
+assert.ok(home.includes('property="og:image"'));
+assert.ok(home.includes('"@type":"WebSite"'));
 let assetRequest;const imageResult=await worker.fetch(req('/images/left-lane-hero.jpg'),{ASSETS:{fetch(request){assetRequest=request.url;return new Response('image',{headers:{'Content-Type':'image/jpeg'}})}}});assert.equal(imageResult.status,200);assert.equal(assetRequest,origin+'/images/left-lane-hero.jpg');
 assert.ok(home.includes('ca-pub-1008221926775756'));
 assert.ok((await (await worker.fetch(req('/ads.txt'),{DB})).text()).includes('pub-1008221926775756'));
@@ -55,15 +60,18 @@ assert.ok(pollHtml.includes('id="submit-vote"'));
 // Execute the emitted browser code; syntax-only checks miss missing bundler helpers.
 const browserElements=new Map();
 const fakeElement=()=>({value:'',checked:false,disabled:false,hidden:false,style:{},children:[],listeners:{},textContent:'',addEventListener(type,fn){this.listeners[type]=fn},append(...nodes){this.children.push(...nodes)},replaceChildren(){this.children=[]}});
-for(const id of ['status','vote-form','vote-country','vote-region','other-field','other-text','submit-vote','state-field','results','share'])browserElements.set('#'+id,fakeElement());
+for(const id of ['status','vote-form','vote-country','vote-region','other-field','other-text','submit-vote','state-field','results','share','after-vote','vote-context','share-status','share-fallback','copy-question'])browserElements.set('#'+id,fakeElement());
 browserElements.get('#other-field').hidden=true;
 const browserRadios=Array.from({length:4},(_,i)=>Object.assign(fakeElement(),{value:String(i)}));
 const browserRequests=[];
+let copiedText='';
 const browserScript=[...pollHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1];
-const browserContext={document:{querySelector:selector=>browserElements.get(selector),querySelectorAll:()=>browserRadios,createElement:fakeElement},navigator:{},location:{href:origin+'/poll/left-lane'},fetch:async(url,init)=>{browserRequests.push({url,init});return {ok:true,json:async()=>({counts:[0,0,0,0],total:0,choiceKnown:false,choice:null})}}};
+const browserContext={document:{querySelector:selector=>browserElements.get(selector),querySelectorAll:()=>browserRadios,createElement:fakeElement},navigator:{clipboard:{async writeText(text){copiedText=text}}},location:{href:origin+'/poll/left-lane'},fetch:async(url,init)=>{browserRequests.push({url,init});return {ok:true,json:async()=>(init?{counts:[0,0,0,1],total:1,choiceKnown:true,choice:3}:{counts:[0,0,0,0],total:0,choiceKnown:false,choice:null})}}};
 new Script(browserScript).runInNewContext(browserContext);
 await new Promise(resolve=>setImmediate(resolve));
-assert.equal(browserElements.get('#status').textContent,'No responses yet. Be the first to weigh in.');
+assert.equal(browserElements.get('#status').textContent,'');
+assert.equal(browserElements.get('#after-vote').hidden,true,'Results and sharing stay hidden before a vote');
+assert.equal(browserElements.get('#vote-context').hidden,true,'Explanation stays hidden before a vote');
 assert.equal(browserElements.get('#submit-vote').disabled,true);
 browserRadios[3].checked=true;browserRadios[3].listeners.change();
 assert.equal(browserElements.get('#other-field').hidden,false);
@@ -79,6 +87,36 @@ await browserElements.get('#vote-form').listeners.submit({preventDefault(){}});
 assert.equal(browserRequests.length,2);
 assert.equal(browserRequests[1].init.method,'POST');
 assert.deepEqual(JSON.parse(browserRequests[1].init.body),{choice:3,other:'Wait for a safe gap.',country:null,region:null});
+assert.equal(browserElements.get('#after-vote').hidden,false,'Results appear after a saved vote');
+assert.equal(browserElements.get('#vote-context').hidden,false,'Optional explanation appears after a saved vote');
+assert.equal(browserElements.get('#other-field').hidden,true,'Private explanation is cleared after voting');
+assert.equal(browserElements.get('#other-text').value,'');
+await browserElements.get('#share').onclick();
+assert.equal(copiedText,'https://etiquettea.com/poll/left-lane');
+await browserElements.get('#copy-question').onclick();
+assert.ok(copiedText.includes('A. Move right when it is safe\nB. Stay: I am at the speed limit'));
+assert.ok(copiedText.includes('D. Other'));
+assert.ok(copiedText.endsWith('https://etiquettea.com/poll/left-lane'));
+assert.ok(!copiedText.includes('Wait for a safe gap.'),'Private Other text is never shared');
+browserContext.navigator.clipboard.writeText=async()=>{throw Error('Clipboard blocked')};
+await browserElements.get('#copy-question').onclick();
+assert.equal(browserElements.get('#share-fallback').hidden,false,'Manual copy remains available without clipboard access');
+assert.equal(browserElements.get('#share-fallback').value,copiedText);
+const descriptionSet=new Set();
+for(const path of contentPaths){
+ const html=await(await worker.fetch(req(path),{DB})).text();
+ const description=html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+ assert.ok(description,'Description: '+path);
+ assert.ok(!descriptionSet.has(description),'Unique description: '+path);descriptionSet.add(description);
+ for(const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)){
+  const data=JSON.parse(m[1]);assert.equal(data['@context'],'https://schema.org');
+  assert.ok(!m[1].includes('QAPage'),'A voluntary poll is not a Q&A rich result');
+ }
+ if(path.startsWith('/poll/')){
+  assert.ok(html.includes('aria-label="Breadcrumb"'));
+  assert.ok(html.includes('"@type":"BreadcrumbList"'));
+ }
+}
 const otherCookie='ml_voter=52345678-1234-1234-1234-123456789abc';
 r=await vote(3,otherCookie,{}, {other:'I would wait for a safe gap.',country:'US',region:'GA'});
 assert.equal(r.status,200);d=await r.json();assert.equal(d.choice,3);assert.equal(d.counts[3],1);
@@ -105,7 +143,8 @@ for(let i=0;i<8;i++)seed.run('late-friend','late-'+i);
 const rankedHome=await (await worker.fetch(req('/'),{DB})).text();
 assert.equal((rankedHome.match(/class="mini-poll"/g)||[]).length,2);
 assert.ok(rankedHome.indexOf('href="/poll/read-receipt"')<rankedHome.indexOf('href="/poll/late-friend"'));
-assert.ok(!rankedHome.includes('href="/poll/split-bill"'),'Only the top two other questions appear');
+const rankedList=rankedHome.slice(rankedHome.indexOf('id="surveys"'),rankedHome.indexOf('class="read-more-link"'));
+assert.ok(!rankedList.includes('href="/poll/split-bill"'),'Only the top two other questions appear in the popular list');
 assert.ok(rankedHome.includes('9 responses')&&rankedHome.includes('8 responses'));
 
 console.log('PASS: English pages, embedded scripts, SQL vote counts, persistence across requests, duplicate protection, input and origin validation, honest database failure, 404 and sitemap.');
