@@ -8,6 +8,8 @@ const sqlite=new DatabaseSync(':memory:');sqlite.exec(await readFile('drizzle/00
 sqlite.exec("INSERT INTO votes (poll,voter,choice) VALUES ('legacy','legacy-browser',0)");
 sqlite.exec(await readFile('drizzle/0001_optional_location.sql','utf8'));
 sqlite.exec(await readFile('drizzle/0002_other_answers.sql','utf8'));
+sqlite.exec('PRAGMA foreign_keys=ON');
+sqlite.exec(await readFile('drizzle/0003_discussion.sql','utf8'));
 assert.deepEqual({...sqlite.prepare("SELECT country,region FROM votes WHERE poll='legacy'").get()},{country:null,region:null});
 const DB={prepare(sql){let args=[];const statement=sqlite.prepare(sql);return {bind(...a){args=a;return this},async run(){return statement.run(...args)},async all(){return {results:statement.all(...args)}},async first(){return statement.get(...args)||null}}}};
 const origin='https://example.test';
@@ -21,7 +23,16 @@ assert.equal((await worker.fetch(req('/missing'),{DB})).status,404);
 assert.equal((await worker.fetch(req('/api/polls/not-real'),{DB})).status,404);
 let r=await worker.fetch(req('/api/polls/split-bill'),{DB});let d=await r.json();assert.equal(d.total,0);const cookie=r.headers.get('set-cookie').split(';')[0];
 const vote=(choice,cookieHeader=cookie,extra={},location={})=>worker.fetch(req('/api/polls/split-bill',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Cookie:cookieHeader,...extra},body:JSON.stringify({choice,...location})}),{DB});
+for(const missingCookie of ['', 'ml_voter=not-a-valid-identifier']){
+ const blocked=await vote(0,missingCookie);
+ assert.equal(blocked.status,428,'Voting requires a usable response-control cookie');
+ assert.equal((await blocked.json()).code,'cookies_required');
+}
+assert.equal((await(await worker.fetch(req('/api/polls/split-bill'),{DB})).json()).total,0,'Cookie-less requests never add a vote');
 r=await vote(1);assert.equal(r.status,200);d=await r.json();assert.deepEqual(d.counts,[0,1,0,0]);assert.equal(d.choiceKnown,true);
+await Promise.all([vote(0),vote(3,cookie,{}, {other:'A second tab cannot change my vote.'})]);
+d=await(await worker.fetch(req('/api/polls/split-bill',{headers:{Cookie:cookie}}),{DB})).json();
+assert.equal(d.total,1,'Concurrent repeat submissions cannot add votes');assert.equal(d.choice,1,'The original answer is preserved');
 await vote(2);d=await (await worker.fetch(req('/api/polls/split-bill',{headers:{Cookie:cookie}}),{DB})).json();assert.equal(d.total,1);assert.equal(d.choice,1);
 r=await vote(2,'ml_voter=12345678-1234-1234-1234-123456789abc');d=await r.json();assert.equal(d.total,2);assert.deepEqual(d.counts,[0,1,1,0]);
 assert.equal((await vote(5)).status,400);assert.equal((await vote(0,cookie,{Origin:'https://bad.test'})).status,403);assert.equal((await worker.fetch(req('/api/polls/split-bill'),{})).status,503);
@@ -59,20 +70,30 @@ assert.ok(pollHtml.includes('Your answer (optional)'));
 assert.ok(pollHtml.includes('id="submit-vote"'));
 // Execute the emitted browser code; syntax-only checks miss missing bundler helpers.
 const browserElements=new Map();
-const fakeElement=()=>({value:'',checked:false,disabled:false,hidden:false,style:{},children:[],listeners:{},textContent:'',addEventListener(type,fn){this.listeners[type]=fn},append(...nodes){this.children.push(...nodes)},replaceChildren(){this.children=[]}});
-for(const id of ['status','vote-form','vote-country','vote-region','other-field','other-text','submit-vote','state-field','results','share','after-vote','vote-context','share-status','share-fallback','copy-question'])browserElements.set('#'+id,fakeElement());
+const fakeElement=()=>({value:'',checked:false,disabled:false,hidden:false,style:{},children:[],listeners:{},textContent:'',addEventListener(type,fn){this.listeners[type]=fn},append(...nodes){this.children.push(...nodes)},replaceChildren(){this.children=[]},setAttribute(key,value){this[key]=value}});
+for(const id of ['status','vote-form','vote-country','vote-region','other-field','other-text','submit-vote','state-field','results','share','after-vote','vote-context','share-status','share-fallback','copy-question','discussion','comment-form','comment-name','comment-body','post-comment','discussion-status','comment-list','comments-more','comment-count'])browserElements.set('#'+id,fakeElement());
 browserElements.get('#other-field').hidden=true;
 const browserRadios=Array.from({length:4},(_,i)=>Object.assign(fakeElement(),{value:String(i)}));
 const browserRequests=[];
-let copiedText='';
+let copiedText='';let mockPosted=false,mockLiked=false;
+const mockComment={id:'11111111-1111-4111-8111-111111111111',name:'Test reader',body:'<script>alert(1)</script>',createdAt:'2026-12-15 12:00:00',likes:0,liked:false};
 const browserScript=[...pollHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1];
-const browserContext={document:{querySelector:selector=>browserElements.get(selector),querySelectorAll:()=>browserRadios,createElement:fakeElement},navigator:{clipboard:{async writeText(text){copiedText=text}}},location:{href:origin+'/poll/left-lane'},fetch:async(url,init)=>{browserRequests.push({url,init});return {ok:true,json:async()=>(init?{counts:[0,0,0,1],total:1,choiceKnown:true,choice:3}:{counts:[0,0,0,0],total:0,choiceKnown:false,choice:null})}}};
+const browserContext={document:{querySelector:selector=>browserElements.get(selector),querySelectorAll:()=>browserRadios,createElement:fakeElement},navigator:{clipboard:{async writeText(text){copiedText=text}}},location:{href:origin+'/poll/left-lane'},fetch:async(url,init)=>{
+ browserRequests.push({url,init});
+ if(url.startsWith('/api/discussions/')){
+  if(url.endsWith('/like')){mockLiked=JSON.parse(init.body).liked;return {ok:true,json:async()=>({likes:mockLiked?1:0,liked:mockLiked})};}
+  if(init){mockPosted=true;return {ok:true,json:async()=>({posted:true})};}
+  return {ok:true,json:async()=>({comments:[mockComment],total:1,canPost:!mockPosted,hasPosted:mockPosted,nextCursor:null})};
+ }
+ return {ok:true,json:async()=>(init?{counts:[0,0,0,1],total:1,choiceKnown:true,choice:3}:{counts:[0,0,0,0],total:0,choiceKnown:false,choice:null})};
+}};
 new Script(browserScript).runInNewContext(browserContext);
 await new Promise(resolve=>setImmediate(resolve));
 assert.equal(browserElements.get('#status').textContent,'');
 assert.equal(browserElements.get('#after-vote').hidden,true,'Results and sharing stay hidden before a vote');
 assert.equal(browserElements.get('#vote-context').hidden,true,'Explanation stays hidden before a vote');
 assert.equal(browserElements.get('#submit-vote').disabled,true);
+assert.equal(browserElements.get('#discussion').hidden,true,'Discussion stays hidden before voting');
 browserRadios[3].checked=true;browserRadios[3].listeners.change();
 assert.equal(browserElements.get('#other-field').hidden,false);
 assert.equal(browserElements.get('#submit-vote').disabled,false);
@@ -84,7 +105,7 @@ assert.equal(browserElements.get('#other-text').value,'');
 browserRadios[0].checked=false;browserRadios[3].checked=true;browserRadios[3].listeners.change();
 browserElements.get('#other-text').value='  Wait for a safe gap.  ';
 await browserElements.get('#vote-form').listeners.submit({preventDefault(){}});
-assert.equal(browserRequests.length,2);
+assert.equal(browserRequests.filter(r=>r.init?.method==='POST').length,1);
 assert.equal(browserRequests[1].init.method,'POST');
 assert.deepEqual(JSON.parse(browserRequests[1].init.body),{choice:3,other:'Wait for a safe gap.',country:null,region:null});
 assert.equal(browserElements.get('#after-vote').hidden,false,'Results appear after a saved vote');
@@ -102,6 +123,21 @@ browserContext.navigator.clipboard.writeText=async()=>{throw Error('Clipboard bl
 await browserElements.get('#copy-question').onclick();
 assert.equal(browserElements.get('#share-fallback').hidden,false,'Manual copy remains available without clipboard access');
 assert.equal(browserElements.get('#share-fallback').value,copiedText);
+await new Promise(resolve=>setImmediate(resolve));
+assert.equal(browserElements.get('#discussion').hidden,false,'Discussion appears after a saved vote');
+assert.equal(browserElements.get('#post-comment').disabled,false);
+const shownComment=browserElements.get('#comment-list').children[0];
+assert.equal(shownComment.children[1].textContent,'<script>alert(1)</script>','Untrusted comments are plain text');
+assert.ok(!('innerHTML' in shownComment.children[1]));
+const likeButton=shownComment.children[2].children[0];
+await likeButton.onclick();assert.equal(likeButton.textContent,'♥ 1');assert.equal(likeButton['aria-pressed'],'true');
+await likeButton.onclick();assert.equal(likeButton.textContent,'♡ 0');
+browserElements.get('#comment-name').value='Guest test';browserElements.get('#comment-body').value='A separate public thought.';
+await browserElements.get('#comment-form').listeners.submit({preventDefault(){}});
+assert.equal(browserElements.get('#comment-form').hidden,true,'One public thought per question');
+const publicRequest=browserRequests.find(r=>r.url==='/api/discussions/left-lane'&&r.init?.method==='POST');
+assert.deepEqual(JSON.parse(publicRequest.init.body),{name:'Guest test',body:'A separate public thought.'});
+assert.ok(!publicRequest.init.body.includes('Wait for a safe gap.'),'Private Other explanation is not a public comment');
 const descriptionSet=new Set();
 for(const path of contentPaths){
  const html=await(await worker.fetch(req(path),{DB})).text();
@@ -146,5 +182,49 @@ assert.ok(rankedHome.indexOf('href="/poll/read-receipt"')<rankedHome.indexOf('hr
 const rankedList=rankedHome.slice(rankedHome.indexOf('id="surveys"'),rankedHome.indexOf('class="read-more-link"'));
 assert.ok(!rankedList.includes('href="/poll/split-bill"'),'Only the top two other questions appear in the popular list');
 assert.ok(rankedHome.includes('9 responses')&&rankedHome.includes('8 responses'));
+
+const discussionRequest=(path,body,identity=cookie,extra={})=>worker.fetch(req(path,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Cookie:identity,...extra},body:JSON.stringify(body)}),{DB});
+let community=await(await worker.fetch(req('/api/discussions/split-bill',{headers:{Cookie:cookie}}),{DB})).json();
+assert.equal(community.canPost,true);assert.equal(community.total,0);
+assert.equal((await discussionRequest('/api/discussions/split-bill',{body:'No cookie'},'')).status,428);
+const unvotedCookie='ml_voter=92345678-1234-1234-1234-123456789abc';
+assert.equal((await discussionRequest('/api/discussions/split-bill',{body:'Must vote first'},unvotedCookie)).status,403);
+assert.equal((await discussionRequest('/api/discussions/split-bill',{body:'Bad origin'},cookie,{Origin:'https://bad.test'})).status,403);
+for(const invalid of [{body:''},{body:'x'.repeat(801)},{body:[]},{body:'ok',name:42},{body:'ok',name:'x'.repeat(31)}])assert.equal((await discussionRequest('/api/discussions/split-bill',invalid)).status,400);
+r=await discussionRequest('/api/discussions/split-bill',{name:'  Reader  ',body:'<img src=x onerror=alert(1)> This is plain text.'});
+assert.equal(r.status,200);
+await Promise.all([discussionRequest('/api/discussions/split-bill',{body:'Duplicate one'}),discussionRequest('/api/discussions/split-bill',{body:'Duplicate two'})]);
+community=await(await worker.fetch(req('/api/discussions/split-bill',{headers:{Cookie:cookie}}),{DB})).json();
+assert.equal(community.total,1);assert.equal(community.canPost,false);assert.equal(community.hasPosted,true);
+assert.equal(community.comments[0].name,'Reader');assert.ok(community.comments[0].body.startsWith('<img'));
+assert.ok(!JSON.stringify(community).includes(cookie.slice(9)),'Public discussion does not disclose voter IDs');
+assert.ok(!('voter' in community.comments[0])&&!('country' in community.comments[0])&&!('choice' in community.comments[0]));
+const commentId=community.comments[0].id;
+const likeUrl='/api/discussions/split-bill/'+commentId+'/like';
+r=await discussionRequest(likeUrl,{liked:true});assert.deepEqual(await r.json(),{likes:1,liked:true});
+await Promise.all([discussionRequest(likeUrl,{liked:true}),discussionRequest(likeUrl,{liked:true})]);
+r=await discussionRequest(likeUrl,{liked:true});assert.deepEqual(await r.json(),{likes:1,liked:true});
+r=await discussionRequest(likeUrl,{liked:true},otherCookie);assert.deepEqual(await r.json(),{likes:2,liked:true});
+r=await discussionRequest(likeUrl,{liked:false});assert.deepEqual(await r.json(),{likes:1,liked:false});
+assert.equal((await discussionRequest(likeUrl,{liked:true},unvotedCookie)).status,403);
+assert.equal((await discussionRequest(likeUrl,{liked:'yes'})).status,400);
+assert.equal((await discussionRequest('/api/discussions/after-hours/'+commentId+'/like',{liked:true})).status,403);
+const insertComment=sqlite.prepare("INSERT INTO poll_comments(id,poll,voter,display_name,body,created_at) VALUES (?,'split-bill',?,'Fixture reader','Local test only','2026-01-01 00:00:00')");
+for(let i=0;i<21;i++)insertComment.run('aaaaaaaa-aaaa-4aaa-8aaa-'+String(i).padStart(12,'0'),'local-test-'+i);
+const firstPage=await(await worker.fetch(req('/api/discussions/split-bill'),{DB})).json();
+assert.equal(firstPage.total,22);assert.equal(firstPage.comments.length,20);assert.ok(firstPage.nextCursor);
+const nextPage=await(await worker.fetch(req('/api/discussions/split-bill?before='+encodeURIComponent(firstPage.nextCursor)),{DB})).json();
+assert.equal(nextPage.comments.length,2);
+assert.equal(new Set([...firstPage.comments,...nextPage.comments].map(c=>c.id)).size,22,'Pagination does not duplicate or skip comments');
+assert.equal((await worker.fetch(req('/api/discussions/split-bill?before=bad'),{DB})).status,400);
+sqlite.prepare("UPDATE poll_comments SET hidden=1 WHERE id=?").run(commentId);
+community=await(await worker.fetch(req('/api/discussions/split-bill'),{DB})).json();
+assert.equal(community.total,21);assert.ok(!community.comments.some(c=>c.id===commentId),'Hidden comments are not public');
+assert.equal((await discussionRequest(likeUrl,{liked:true})).status,404);
+assert.equal((await worker.fetch(req('/api/discussions/missing'),{DB})).status,404);
+assert.equal((await worker.fetch(req('/api/discussions/split-bill'),{})).status,503);
+assert.ok(home.includes('>E</span>Etiquettea'),'Uppercase E brand mark');
+assert.ok(home.includes('id="discussion" hidden'),'No forum clutter before voting');
+assert.ok(home.includes('This will be public.'));
 
 console.log('PASS: English pages, embedded scripts, SQL vote counts, persistence across requests, duplicate protection, input and origin validation, honest database failure, 404 and sitemap.');
