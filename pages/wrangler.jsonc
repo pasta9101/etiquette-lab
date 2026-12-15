@@ -1,0 +1,13 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "etiquettea",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-12-14",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "etiquette-lab-votes",
+      "database_id": "ee82cff4-d7a1-4335-bbaa-95c2dc049774"
+    }
+  ]
+}
