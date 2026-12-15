@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {DatabaseSync} from 'node:sqlite';
+import {Script} from 'node:vm';
+const source=await readFile('dist/server/index.js','utf8');
+const {default:worker}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+const sqlite=new DatabaseSync(':memory:');sqlite.exec(await readFile('drizzle/0000_votes.sql','utf8'));
+const DB={prepare(sql){let args=[];const statement=sqlite.prepare(sql);return {bind(...a){args=a;return this},async run(){return statement.run(...args)},async all(){return {results:statement.all(...args)}},async first(){return statement.get(...args)||null}}}};
+const origin='https://example.test';
+const req=(path,init={})=>new Request(origin+path,init);
+for(const path of ['/','/about','/privacy','/contact','/methodology','/terms','/poll/split-bill','/poll/read-receipt']){const r=await worker.fetch(req(path),{DB});assert.equal(r.status,200,path);const html=await r.text();assert.ok(!/[?-?]/.test(html),path+' is English');for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Script(m[1]);}
+assert.equal((await worker.fetch(req('/missing'),{DB})).status,404);
+assert.equal((await worker.fetch(req('/api/polls/not-real'),{DB})).status,404);
+let r=await worker.fetch(req('/api/polls/split-bill'),{DB});let d=await r.json();assert.equal(d.total,0);const cookie=r.headers.get('set-cookie').split(';')[0];
+const vote=(choice,cookieHeader=cookie,extra={})=>worker.fetch(req('/api/polls/split-bill',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Cookie:cookieHeader,...extra},body:JSON.stringify({choice})}),{DB});
+r=await vote(1);assert.equal(r.status,200);d=await r.json();assert.deepEqual(d.counts,[0,1,0]);assert.equal(d.choiceKnown,true);
+await vote(2);d=await (await worker.fetch(req('/api/polls/split-bill',{headers:{Cookie:cookie}}),{DB})).json();assert.equal(d.total,1);assert.equal(d.choice,1);
+r=await vote(2,'ml_voter=12345678-1234-1234-1234-123456789abc');d=await r.json();assert.equal(d.total,2);assert.deepEqual(d.counts,[0,1,1]);
+assert.equal((await vote(5)).status,400);assert.equal((await vote(0,cookie,{Origin:'https://bad.test'})).status,403);assert.equal((await worker.fetch(req('/api/polls/split-bill'),{})).status,503);
+assert.equal((await worker.fetch(req('/sitemap.xml'),{DB})).status,200);
+console.log('PASS: English pages, embedded scripts, SQL vote counts, persistence across requests, duplicate protection, input and origin validation, honest database failure, 404 and sitemap.');
