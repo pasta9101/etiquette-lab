@@ -1,23 +1,33 @@
 # Etiquettea
 
-Everyday etiquette. Different perspectives.
+Social etiquette for modern life. A short question first; real response counts, optional context, and public discussion after voting.
 
-English social-etiquette polls and original editorial discussion with a black theme. Built for Cloudflare Workers with D1 response storage.
+**Visit:** https://etiquettea.com/
 
-Contact: pasta9101@yahoo.com
+- [Dinner bill splitter](https://etiquettea.com/tools/split-bill): divide shared food, drinks, tax, and tip while keeping the total exact to the cent.
+- [Practical guides](https://etiquettea.com/guides): examples and useful wording for awkward everyday moments.
+- [RSS feed](https://etiquettea.com/feed.xml): questions, guides, and useful tools.
 
-## Current state
+## Participation
 
-- The site is live at https://etiquette-lab.pasta9101.workers.dev .
-- D1 response storage is configured. One genuine user response was saved and remained after a refresh; repeat-response controls are active in the same browser.
-- The chosen custom domain is `etiquettea.com`. Registration and connection are pending; no ownership is claimed yet.
-- AdSense signup rejects the current workers.dev URL. Configure and verify the owned custom domain before adding the site.
-- AdSense has not been submitted or approved. No ads or third-party analytics scripts are installed.
+Polls use A/B/C/D single-choice answers. Other can include a private explanation. Country and U.S. state are optional. Public comments are a separate, explicitly public form that appears after voting. Comments and likes are browser-limited, not verified identities or representative survey findings.
 
-The repository and Cloudflare Worker retain their original technical name, `etiquette-lab`; the public brand is Etiquettea.
+## Build and verify
 
-## Development
+Use Node.js 22.13 or later:
 
-Requires Node.js 22.13 or later. Run `npm test` for page and SQL-backed voting checks. `node scripts/preview.mjs` serves a temporary in-memory local preview; production uses D1.
+```sh
+node scripts/build.mjs
+node scripts/test.mjs
+node pages/build.mjs
+```
 
-See [Cloudflare setup](CLOUDFLARE_SETUP.md) for configuration details. Polls are voluntary and nonrepresentative, not population estimates or etiquette rules. Initial editorial content uses AI assistance and requires operator review.
+Edit `worker/index.js`, `content-en.mjs`, `guides.mjs`, and files under `public/`. Generated `dist/` files are not the source of truth. The calculator is a standalone module at `public/js/bill-splitter.js`.
+
+## Deployment
+
+Cloudflare Pages project `etiquettea` builds the `main` branch with root directory `pages`, build command `node build.mjs`, and output directory `dist`. The advanced-mode Worker serves the shared application; static images and scripts are copied from `public/` and fetched through `ASSETS`.
+
+The `DB` binding uses D1. Migrations `0000` through `0003` have already been applied to production. Do not run them again blindly or seed production with test votes, comments, or likes. Local tests use an isolated in-memory SQLite database.
+
+See [COMMUNITY_OPERATIONS.md](COMMUNITY_OPERATIONS.md), [IMAGE_CREDITS.md](IMAGE_CREDITS.md), and [GROWTH_PLAN.md](GROWTH_PLAN.md) for moderation, photography, and audience development notes.

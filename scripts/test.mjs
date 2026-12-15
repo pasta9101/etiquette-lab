@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {DatabaseSync} from 'node:sqlite';
 import {Script} from 'node:vm';
+import {calculateBill} from '../public/js/bill-splitter.js';
 const source=await readFile('dist/server/index.js','utf8');
 const {default:worker}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
 const sqlite=new DatabaseSync(':memory:');sqlite.exec(await readFile('drizzle/0000_votes.sql','utf8'));
@@ -14,7 +15,7 @@ assert.deepEqual({...sqlite.prepare("SELECT country,region FROM votes WHERE poll
 const DB={prepare(sql){let args=[];const statement=sqlite.prepare(sql);return {bind(...a){args=a;return this},async run(){return statement.run(...args)},async all(){return {results:statement.all(...args)}},async first(){return statement.get(...args)||null}}}};
 const origin='https://example.test';
 const req=(path,init={})=>new Request(origin+path,init);
-const contentPaths=['/','/about','/privacy','/contact','/methodology','/terms','/poll/split-bill','/poll/read-receipt','/poll/left-lane','/category/driving','/category/dining','/category/friendship','/category/work','/category/public-spaces','/category/digital-life','/guides','/guides/split-the-bill-fairly','/guides/set-a-clear-response-boundary','/guides/ask-before-posting-photos'];
+const contentPaths=['/','/about','/privacy','/contact','/methodology','/terms','/poll/split-bill','/poll/read-receipt','/poll/left-lane','/category/driving','/category/dining','/category/friendship','/category/work','/category/public-spaces','/category/digital-life','/tools/split-bill','/guides','/guides/split-the-bill-fairly','/guides/set-a-clear-response-boundary','/guides/ask-before-posting-photos'];
 const links=new Set();
 for(const path of contentPaths){const r=await worker.fetch(req(path),{DB});assert.equal(r.status,200,path);const html=await r.text();assert.ok(!/[가-힣]/.test(html),path+' is English');for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Script(m[1]);for(const m of html.matchAll(/href="(\/[^"\s]*)"/g))links.add(m[1].split('#')[0]);}
 for(const path of links)assert.equal((await worker.fetch(req(path||'/'),{DB})).status,200,'Internal link: '+path);
@@ -226,5 +227,29 @@ assert.equal((await worker.fetch(req('/api/discussions/split-bill'),{})).status,
 assert.ok(home.includes('>E</span>Etiquettea'),'Uppercase E brand mark');
 assert.ok(home.includes('id="discussion" hidden'),'No forum clutter before voting');
 assert.ok(home.includes('This will be public.'));
+
+const dinner=calculateBill({people:4,drinkers:3,food:140,drinks:60,taxRate:10,tipRate:20});
+assert.equal(dinner.total,26000);assert.deepEqual(dinner.amounts,[4550,7150,7150,7150]);
+assert.equal(dinner.tax,2000);assert.equal(dinner.tip,4000);
+for(const people of [1,2,3,7,50])for(const drinkers of [0,people])for(const food of [0,.01,37.59])for(const rate of [0,8.25,100]){
+ const result=calculateBill({people,drinkers,food,drinks:drinkers?14.97:0,taxRate:rate,tipRate:20});
+ assert.equal(result.amounts.reduce((a,b)=>a+b,0),result.total,'Cent allocations sum exactly to the check');
+ assert.ok(result.amounts.every(n=>Number.isInteger(n)&&n>=0));
+}
+for(const changes of [{people:0},{people:51},{people:2.5},{drinkers:5},{drinkers:-1},{food:-1},{food:NaN},{drinks:Infinity},{taxRate:101},{tipRate:-1},{drinkers:0,drinks:1}])assert.throws(()=>calculateBill({people:4,drinkers:3,food:140,drinks:60,taxRate:10,tipRate:20,...changes}));
+const toolHtml=await(await worker.fetch(req('/tools/split-bill'),{DB})).text();
+assert.ok(toolHtml.includes('type="module" src="/js/bill-splitter.js"'));
+assert.ok(toolHtml.includes('Calculations stay in your browser.'));
+assert.ok(toolHtml.includes('$45.50')&&toolHtml.includes('$71.50'));
+assert.ok(sitemap.includes('/tools/split-bill'));
+const feedResponse=await worker.fetch(req('/feed.xml'),{DB});
+assert.equal(feedResponse.status,200);assert.ok(feedResponse.headers.get('content-type').includes('application/rss+xml'));
+const feed=await feedResponse.text();assert.equal((feed.match(/<item>/g)||[]).length,13);
+assert.ok(feed.includes('/tools/split-bill'));assert.ok(!feed.includes('Local test only'));
+let scriptAsset;const scriptResponse=await worker.fetch(req('/js/bill-splitter.js'),{ASSETS:{fetch(request){scriptAsset=request.url;return new Response('module',{headers:{'Content-Type':'application/javascript'}})}}});
+assert.equal(scriptResponse.status,200);assert.equal(scriptAsset,origin+'/js/bill-splitter.js');
+assert.equal((await worker.fetch(req('/favicon.svg'),{DB})).status,200);
+assert.ok(home.includes('google-site-verification'));
+assert.ok(home.includes('href="https://wa.me/?text='));
 
 console.log('PASS: English pages, embedded scripts, SQL vote counts, persistence across requests, duplicate protection, input and origin validation, honest database failure, 404 and sitemap.');
