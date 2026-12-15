@@ -10,7 +10,7 @@ for(const [binding,file] of [['polls','content-en.mjs'],['guides','guides.mjs']]
  source=source.replace(marker,content.replace(`export const ${binding}`,`const ${binding}`));
 }
 const {default:worker}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
-const homepage=await worker.fetch(new Request('https://example.test/'),{});
+const homepage=await worker.fetch(new Request('https://etiquettea.com/'),{});
 if(homepage.status!==200)throw Error('Homepage render check failed');
 const html=await homepage.text();
 if(!html.includes('Etiquettea')||!html.includes('guides/split-the-bill-fairly'))throw Error('Homepage content check failed');
