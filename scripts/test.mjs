@@ -11,7 +11,7 @@ assert.deepEqual({...sqlite.prepare("SELECT country,region FROM votes WHERE poll
 const DB={prepare(sql){let args=[];const statement=sqlite.prepare(sql);return {bind(...a){args=a;return this},async run(){return statement.run(...args)},async all(){return {results:statement.all(...args)}},async first(){return statement.get(...args)||null}}}};
 const origin='https://example.test';
 const req=(path,init={})=>new Request(origin+path,init);
-const contentPaths=['/','/about','/privacy','/contact','/methodology','/terms','/poll/split-bill','/poll/read-receipt','/poll/left-lane','/guides','/guides/split-the-bill-fairly','/guides/set-a-clear-response-boundary','/guides/ask-before-posting-photos'];
+const contentPaths=['/','/about','/privacy','/contact','/methodology','/terms','/poll/split-bill','/poll/read-receipt','/poll/left-lane','/category/driving','/category/dining','/category/friendship','/category/work','/category/public-spaces','/category/digital-life','/guides','/guides/split-the-bill-fairly','/guides/set-a-clear-response-boundary','/guides/ask-before-posting-photos'];
 const links=new Set();
 for(const path of contentPaths){const r=await worker.fetch(req(path),{DB});assert.equal(r.status,200,path);const html=await r.text();assert.ok(!/[가-힣]/.test(html),path+' is English');for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Script(m[1]);for(const m of html.matchAll(/href="(\/[^"\s]*)"/g))links.add(m[1].split('#')[0]);}
 for(const path of links)assert.equal((await worker.fetch(req(path||'/'),{DB})).status,200,'Internal link: '+path);
@@ -26,8 +26,12 @@ r=await vote(2,'ml_voter=12345678-1234-1234-1234-123456789abc');d=await r.json()
 assert.equal((await vote(5)).status,400);assert.equal((await vote(0,cookie,{Origin:'https://bad.test'})).status,403);assert.equal((await worker.fetch(req('/api/polls/split-bill'),{})).status,503);
 assert.equal((await worker.fetch(req('/sitemap.xml'),{DB})).status,200);
 const home=await (await worker.fetch(req('/'),{DB})).text();
-assert.equal((home.match(/class="card featured-card"/g)||[]).length,3);
-assert.equal((home.match(/class="card compact-card"/g)||[]).length,6);
+assert.equal((home.match(/class="spotlight"/g)||[]).length,1);
+assert.equal((home.match(/class="mini-poll"/g)||[]).length,8);
+assert.equal((home.match(/class="category-tile"/g)||[]).length,6);
+assert.ok(home.indexOf('id="categories"')>home.indexOf('id="surveys"'));
+assert.ok(home.includes('/images/left-lane-hero.jpg'));
+let assetRequest;const imageResult=await worker.fetch(req('/images/left-lane-hero.jpg'),{ASSETS:{fetch(request){assetRequest=request.url;return new Response('image',{headers:{'Content-Type':'image/jpeg'}})}}});assert.equal(imageResult.status,200);assert.equal(assetRequest,origin+'/images/left-lane-hero.jpg');
 assert.ok(home.includes('ca-pub-1008221926775756'));
 assert.ok((await (await worker.fetch(req('/ads.txt'),{DB})).text()).includes('pub-1008221926775756'));
 r=await vote(0,'ml_voter=22345678-1234-1234-1234-123456789abc',{}, {country:'US',region:'GA'});
