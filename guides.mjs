@@ -1,6 +1,7 @@
 export const guides = [
   {
     id: 'split-the-bill-fairly',
+    updated: 'Dec 15, 2026',
     category: 'Dining',
     title: 'How to split a dinner bill fairly when friends order differently',
     deck: 'Three ways to split a group bill, a worked example, and words for raising the question without making it personal.',
@@ -20,6 +21,12 @@ export const guides = [
 <h2>If nobody discussed it beforehand</h2>
 <p>Offer a method before criticizing someone’s spending. “Could we separate the cocktails and split the shared food?” is a practical proposal. “You always take advantage” turns a calculation into an accusation about the relationship.</p>
 <p>If someone volunteers to cover a small mismatch, thank them and settle how to handle the next outing. A voluntary favor should not quietly become an obligation. If there is a service charge, discount, deposit, or a host’s contribution, check the actual bill before applying an example from this page.</p>
+<h2>Check the receipt before you calculate</h2>
+<ol><li><strong>Settle the shared subtotal.</strong> Identify the food everyone shared and which drinks belong to the smaller group. Apply discounts or deposits before comparing what remains to pay. If people ordered different individual meals, add those orders separately; the shared-food calculator does not itemize them.</li>
+<li><strong>Read the actual tax and service-charge lines.</strong> Ask the restaurant what an unfamiliar charge covers and whether a gratuity is already included before deciding on an additional tip. Do not automatically add the example’s 20% to every receipt.</li>
+<li><strong>Compare the final totals.</strong> Our calculator assumes one tax rate for both food and drinks and a tip on the pre-tax subtotal. If the receipt uses different tax bases or includes extra fees, use its actual amounts and agree on how to allocate them. Do not force the receipt to fit the example.</li>
+<li><strong>Assign every cent.</strong> When division leaves an extra cent, agree who pays it. A range such as $12.34–$12.35 per person needs an individual breakdown so the payments still add up.</li></ol>
+<p>The <a href="/tools/split-bill">dinner bill splitter</a> shows each person’s exact share. Tax and tip are rounded separately on the full subtotal before their combined total is allocated. For example, 9.2% of $3.75 is $0.345, rounded to $0.35. That arithmetic convention explains the tool’s result; the restaurant’s receipt is still what you need to reconcile.</p>
 <h2>One question for the next dinner</h2>
 <p>Ask: “Would everyone still choose this plan if we explained it before ordering?” A fair conversation does not require sharing private financial details. It does require giving people a clear way to state a preference.</p>`
   },

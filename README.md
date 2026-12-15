@@ -24,6 +24,8 @@ node pages/build.mjs
 
 Edit `worker/index.js`, `content-en.mjs`, `guides.mjs`, and files under `public/`. Generated `dist/` files are not the source of truth. The calculator is a standalone module at `public/js/bill-splitter.js`.
 
+For a local preview after building, run `node scripts/preview.mjs` and open `http://localhost:4173`. It initializes all migrations only in a fresh in-memory SQLite database and serves images and browser modules from `public/`. Restarting clears local votes, comments, and likes; it never connects to production D1. The Secure voting cookie is preserved; use a browser that supports Secure cookies on localhost.
+
 ## Deployment
 
 Cloudflare Pages project `etiquettea` builds the `main` branch with root directory `pages`, build command `node build.mjs`, and output directory `dist`. The advanced-mode Worker serves the shared application; static images and scripts are copied from `public/` and fetched through `ASSETS`.

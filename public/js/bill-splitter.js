@@ -3,9 +3,17 @@ export function calculateBill(input){
  if(!Number.isInteger(people)||people<1||people>50)throw Error('Choose 1–50 people.');
  if(!Number.isInteger(drinkers)||drinkers<0||drinkers>people)throw Error('The number sharing drinks must be between zero and the number of people.');
  for(const [label,value,max] of [['Food',food,100000],['Drinks',drinks,100000],['Tax',taxRate,100],['Tip',tipRate,100]])if(!Number.isFinite(value)||value<0||value>max)throw Error(label+' is outside the supported range.');
- const foodCents=Math.round(food*100),drinkCents=Math.round(drinks*100);
+ const hundredths=(value,label)=>{
+  const scaled=value*100,units=Math.round(scaled);
+  if(Math.abs(scaled-units)>0.000001)throw Error(label+' supports up to two decimal places.');
+  return units;
+ };
+ const foodCents=hundredths(food,'Food'),drinkCents=hundredths(drinks,'Drinks');
+ const taxBasisPoints=hundredths(taxRate,'Tax'),tipBasisPoints=hundredths(tipRate,'Tip');
  if(drinkCents>0&&!drinkers)throw Error('Choose who is sharing the drinks, or set drinks to zero.');
- const subtotal=foodCents+drinkCents,tax=Math.round(subtotal*taxRate/100),tip=Math.round(subtotal*tipRate/100),fees=tax+tip;
+ // Integer cents × integer basis points avoid binary floating-point half-cent errors.
+ const roundFee=basisPoints=>Math.floor((subtotal*basisPoints+5000)/10000);
+ const subtotal=foodCents+drinkCents,tax=roundFee(taxBasisPoints),tip=roundFee(tipBasisPoints),fees=tax+tip;
  const nondrinkers=people-drinkers;
  const bases=Array.from({length:people},(_,i)=>Math.floor(foodCents/people)+(i<foodCents%people?1:0)+(i>=nondrinkers?(Math.floor(drinkCents/drinkers)+(i-nondrinkers<drinkCents%drinkers?1:0)):0));
  const feeParts=bases.map(base=>subtotal?Math.floor(fees*base/subtotal):0);

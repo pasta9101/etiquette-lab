@@ -231,6 +231,17 @@ assert.ok(home.includes('This will be public.'));
 const dinner=calculateBill({people:4,drinkers:3,food:140,drinks:60,taxRate:10,tipRate:20});
 assert.equal(dinner.total,26000);assert.deepEqual(dinner.amounts,[4550,7150,7150,7150]);
 assert.equal(dinner.tax,2000);assert.equal(dinner.tip,4000);
+// Half-cent ties must round up for both tax and tip, including decimal rates.
+for(const [food,rate,expected] of [[3.75,9.2,35],[6.25,4.56,29],[8.75,9.2,81],[10,16.15,162]]){
+ const result=calculateBill({people:3,drinkers:0,food,drinks:0,taxRate:rate,tipRate:rate});
+ assert.equal(result.tax,expected);assert.equal(result.tip,expected);
+ assert.equal(result.amounts.reduce((a,b)=>a+b,0),result.total);
+}
+for(const food of [3.74,3.75,3.76]){
+ const result=calculateBill({people:1,drinkers:0,food,drinks:0,taxRate:9.2,tipRate:0});
+ assert.equal(result.tax,food===3.74?34:35,'Values around a half-cent boundary');
+}
+for(const changes of [{food:1.001},{drinks:2.005},{taxRate:8.255},{tipRate:20.001}])assert.throws(()=>calculateBill({people:4,drinkers:3,food:140,drinks:60,taxRate:10,tipRate:20,...changes}),/two decimal places/);
 for(const people of [1,2,3,7,50])for(const drinkers of [0,people])for(const food of [0,.01,37.59])for(const rate of [0,8.25,100]){
  const result=calculateBill({people,drinkers,food,drinks:drinkers?14.97:0,taxRate:rate,tipRate:20});
  assert.equal(result.amounts.reduce((a,b)=>a+b,0),result.total,'Cent allocations sum exactly to the check');
