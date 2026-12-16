@@ -15,7 +15,7 @@ assert.deepEqual({...sqlite.prepare("SELECT country,region FROM votes WHERE poll
 const DB={prepare(sql){let args=[];const statement=sqlite.prepare(sql);return {bind(...a){args=a;return this},async run(){return statement.run(...args)},async all(){return {results:statement.all(...args)}},async first(){return statement.get(...args)||null}}}};
 const origin='https://example.test';
 const req=(path,init={})=>new Request(origin+path,init);
-const contentPaths=['/','/about','/privacy','/contact','/methodology','/terms','/poll/split-bill','/poll/read-receipt','/poll/left-lane','/category/driving','/category/dining','/category/friendship','/category/work','/category/public-spaces','/category/digital-life','/tools/split-bill','/guides','/guides/split-the-bill-fairly','/guides/set-a-clear-response-boundary','/guides/ask-before-posting-photos'];
+const contentPaths=['/poll/walking-side','/','/about','/privacy','/contact','/methodology','/terms','/poll/split-bill','/poll/read-receipt','/poll/left-lane','/category/driving','/category/dining','/category/friendship','/category/work','/category/public-spaces','/category/digital-life','/tools/split-bill','/guides','/guides/split-the-bill-fairly','/guides/set-a-clear-response-boundary','/guides/ask-before-posting-photos'];
 const links=new Set();
 for(const path of contentPaths){const r=await worker.fetch(req(path),{DB});assert.equal(r.status,200,path);const html=await r.text();assert.ok(!/[가-힣]/.test(html),path+' is English');for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Script(m[1]);for(const m of html.matchAll(/href="(\/[^"\s]*)"/g))links.add(m[1].split('#')[0]);}
 const ASSETS={async fetch(request){try{const bytes=await readFile('public'+new URL(request.url).pathname);return new Response(bytes,{headers:{'Content-Type':'image/png'}});}catch{return new Response('Not found',{status:404});}}};
@@ -256,7 +256,7 @@ assert.ok(toolHtml.includes('$45.50')&&toolHtml.includes('$71.50'));
 assert.ok(sitemap.includes('/tools/split-bill'));
 const feedResponse=await worker.fetch(req('/feed.xml'),{DB});
 assert.equal(feedResponse.status,200);assert.ok(feedResponse.headers.get('content-type').includes('application/rss+xml'));
-const feed=await feedResponse.text();assert.equal((feed.match(/<item>/g)||[]).length,13);
+const feed=await feedResponse.text();assert.equal((feed.match(/<item>/g)||[]).length,14);
 assert.ok(feed.includes('/tools/split-bill'));assert.ok(!feed.includes('Local test only'));
 let scriptAsset;const scriptResponse=await worker.fetch(req('/js/bill-splitter.js'),{ASSETS:{fetch(request){scriptAsset=request.url;return new Response('module',{headers:{'Content-Type':'application/javascript'}})}}});
 assert.equal(scriptResponse.status,200);assert.equal(scriptAsset,origin+'/js/bill-splitter.js');
@@ -308,3 +308,20 @@ await calculatorNodes.get('#bill-share').onclick();assert.equal(calculatorNodes.
 delete calculatorNavigator.share;calculatorNavigator.clipboard.writeText=async()=>{throw Error('Blocked');};
 await calculatorNodes.get('#bill-share').onclick();assert.equal(calculatorNodes.get('#bill-share-fallback').value,calculatorCopied);assert.equal(calculatorNodes.get('#bill-share-fallback').hidden,false);
 console.log('PASS: relevant social images, Pinterest destination, exact image sizes, native share/copy/cancel and private-input isolation.');
+
+// A new question starts without synthetic participation and remains separate from popularity.
+const walking=await(await worker.fetch(req('/api/polls/walking-side'),{DB})).json();assert.equal(walking.total,0);assert.deepEqual(walking.counts,[0,0,0,0]);
+const walkingPage=await(await worker.fetch(req('/poll/walking-side'),{DB})).text();
+assert.equal((walkingPage.match(/type="radio"/g)||[]).length,4);
+assert.ok(walkingPage.includes('On the left')&&walkingPage.includes('In the middle')&&walkingPage.includes('On the right'));
+assert.ok(!walkingPage.includes('undefined'));
+assert.ok(home.includes('id="walking-question"')&&home.includes('New question'));
+assert.ok(sitemap.includes('/poll/walking-side')&&feed.includes('/poll/walking-side'));
+const walkingCookie='ml_voter=aaaaaaaa-aaaa-4aaa-8aaa-ffffffffffff';
+const localWalkingVote=await worker.fetch(req('/api/polls/walking-side',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Cookie:walkingCookie},body:JSON.stringify({choice:1})}),{DB});
+assert.equal(localWalkingVote.status,200);assert.deepEqual((await localWalkingVote.json()).counts,[0,1,0,0]);
+console.log('PASS: new shared-space walking question, homepage discovery, empty real counts, existing vote controls, RSS and sitemap.');
+
+assert.ok(walkingPage.includes('/images/walking-side-social.png'));
+for(const [name,width,height] of [['walking-side-pin.png',1000,1500],['walking-side-social.png',1200,630]]){const bytes=await readFile('public/images/'+name);assert.equal(bytes.readUInt32BE(16),width);assert.equal(bytes.readUInt32BE(20),height);}
+assert.ok(walkingPage.includes('hallways')&&walkingPage.includes('bus aisles'));
