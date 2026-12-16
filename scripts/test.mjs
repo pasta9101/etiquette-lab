@@ -15,7 +15,7 @@ assert.deepEqual({...sqlite.prepare("SELECT country,region FROM votes WHERE poll
 const DB={prepare(sql){let args=[];const statement=sqlite.prepare(sql);return {bind(...a){args=a;return this},async run(){return statement.run(...args)},async all(){return {results:statement.all(...args)}},async first(){return statement.get(...args)||null}}}};
 const origin='https://example.test';
 const req=(path,init={})=>new Request(origin+path,init);
-const contentPaths=['/poll/walking-side','/','/about','/privacy','/contact','/methodology','/terms','/poll/split-bill','/poll/read-receipt','/poll/left-lane','/category/driving','/category/dining','/category/friendship','/category/work','/category/public-spaces','/category/digital-life','/tools/split-bill','/guides','/guides/split-the-bill-fairly','/guides/set-a-clear-response-boundary','/guides/ask-before-posting-photos'];
+const contentPaths=['/guides/walking-etiquette-shared-spaces','/poll/walking-side','/','/about','/privacy','/contact','/methodology','/terms','/poll/split-bill','/poll/read-receipt','/poll/left-lane','/category/driving','/category/dining','/category/friendship','/category/work','/category/public-spaces','/category/digital-life','/tools/split-bill','/guides','/guides/split-the-bill-fairly','/guides/set-a-clear-response-boundary','/guides/ask-before-posting-photos'];
 const links=new Set();
 for(const path of contentPaths){const r=await worker.fetch(req(path),{DB});assert.equal(r.status,200,path);const html=await r.text();assert.ok(!/[가-힣]/.test(html),path+' is English');for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Script(m[1]);for(const m of html.matchAll(/href="(\/[^"\s]*)"/g))links.add(m[1].split('#')[0]);}
 const ASSETS={async fetch(request){try{const bytes=await readFile('public'+new URL(request.url).pathname);return new Response(bytes,{headers:{'Content-Type':'image/png'}});}catch{return new Response('Not found',{status:404});}}};
@@ -256,7 +256,7 @@ assert.ok(toolHtml.includes('$45.50')&&toolHtml.includes('$71.50'));
 assert.ok(sitemap.includes('/tools/split-bill'));
 const feedResponse=await worker.fetch(req('/feed.xml'),{DB});
 assert.equal(feedResponse.status,200);assert.ok(feedResponse.headers.get('content-type').includes('application/rss+xml'));
-const feed=await feedResponse.text();assert.equal((feed.match(/<item>/g)||[]).length,14);
+const feed=await feedResponse.text();assert.equal((feed.match(/<item>/g)||[]).length,15);
 assert.ok(feed.includes('/tools/split-bill'));assert.ok(!feed.includes('Local test only'));
 let scriptAsset;const scriptResponse=await worker.fetch(req('/js/bill-splitter.js'),{ASSETS:{fetch(request){scriptAsset=request.url;return new Response('module',{headers:{'Content-Type':'application/javascript'}})}}});
 assert.equal(scriptResponse.status,200);assert.equal(scriptAsset,origin+'/js/bill-splitter.js');
@@ -299,6 +299,16 @@ let calculatorShared=null,calculatorCopied='';
 const calculatorNavigator={clipboard:{async writeText(text){calculatorCopied=text;}}};
 const calculatorCode=await readFile('public/js/bill-splitter.js','utf8');
 new Script(calculatorCode.replace('export function calculateBill','function calculateBill')).runInNewContext({document:calculatorDocument,navigator:calculatorNavigator});
+// A range cannot tell friends who pays a remainder cent. Copy every exact allocation.
+Object.assign(calculatorInput,{people:3,drinkers:0,food:10,drinks:0,taxRate:0,tipRate:0});
+calculatorNodes.get('#bill-form').listeners.submit({preventDefault(){}});
+await calculatorNodes.get('#bill-copy').onclick();
+assert.ok(calculatorCopied.includes('Person 1 (No drinks): $3.34'));
+assert.ok(calculatorCopied.includes('Person 2 (No drinks): $3.33'));
+assert.ok(calculatorCopied.includes('Person 3 (No drinks): $3.33'));
+assert.ok(calculatorCopied.includes('Total: $10.00'));
+Object.assign(calculatorInput,{people:4,drinkers:3,food:381.91,drinks:60,taxRate:10,tipRate:20});
+calculatorNodes.get('#bill-form').listeners.submit({preventDefault(){}});
 await calculatorNodes.get('#bill-share').onclick();
 assert.equal(new URL(calculatorCopied).pathname,'/tools/split-bill');assert.ok(!calculatorCopied.includes('381.91'));
 calculatorNavigator.share=async payload=>{calculatorShared=payload;};
@@ -325,3 +335,13 @@ console.log('PASS: new shared-space walking question, homepage discovery, empty 
 assert.ok(walkingPage.includes('/images/walking-side-social.png'));
 for(const [name,width,height] of [['walking-side-pin.png',1000,1500],['walking-side-social.png',1200,630]]){const bytes=await readFile('public/images/'+name);assert.equal(bytes.readUInt32BE(16),width);assert.equal(bytes.readUInt32BE(20),height);}
 assert.ok(walkingPage.includes('hallways')&&walkingPage.includes('bus aisles'));
+
+const walkingGuideHtml=await(await worker.fetch(req('/guides/walking-etiquette-shared-spaces'),{DB})).text();
+assert.ok(walkingGuideHtml.includes('Published Dec 16, 2026'));
+assert.ok(!walkingGuideHtml.includes('Published Dec 14, 2026'));
+assert.ok(walkingGuideHtml.includes('/images/walking-side-social.png'));
+assert.ok(walkingGuideHtml.includes('https://www.wmata.com/help/help-topics/trip-tools/being-nice-on-metro.html'));
+assert.ok(walkingPage.includes('/guides/walking-etiquette-shared-spaces'));
+assert.ok(home.includes('/guides/walking-etiquette-shared-spaces'));
+assert.ok(feed.includes('/guides/walking-etiquette-shared-spaces'));
+console.log('PASS: walking guide discovery, source links, actual publication date and exact-cent copied allocations.');

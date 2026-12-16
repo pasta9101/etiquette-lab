@@ -1,5 +1,40 @@
 export const guides = [
   {
+    id: 'walking-etiquette-shared-spaces',
+    published: 'Dec 16, 2026',
+    category: 'Public spaces',
+    title: 'Walking etiquette: sharing sidewalks, hallways, and subway stations',
+    deck: 'How to choose a path, pass someone, and make room at doorways without treating a preferred side as a universal rule.',
+    pollIds: ['walking-side'],
+    body: `<p>You and a stranger approach each other in a hallway. You both move to the same side, then both switch back. On a wide sidewalk it might be a momentary mix-up. At a narrow doorway, the more useful question is who has room to wait.</p>
+<p>A left-or-right preference does not resolve every shared-space problem. Our editorial approach is to look for directions first, leave room for other people, and make a small, predictable adjustment. This guide covers pedestrian spaces; it does not tell you where to walk on a road without a sidewalk.</p>
+<h2>Which side should you walk on?</h2>
+<p>Use posted arrows and staff instructions where they apply. If there are no directions, notice the path people are already using and choose one you can keep without obstructing someone. Do not assume that everyone shares the habit you learned at home.</p>
+<p>Keeping to one side can leave a route for passing in a broad corridor. A narrow aisle may instead require one person to wait. A poll about preferred sides cannot establish a rule for every building, city, or transit system.</p>
+<h2>Match the adjustment to the space</h2>
+<div class="table-scroll"><table><thead><tr><th>Place</th><th>A practical adjustment</th><th>What to avoid</th></tr></thead><tbody>
+<tr><td>Wide sidewalk</td><td>Walk closer together when your group meets oncoming people.</td><td>Expecting one person to step off the sidewalk so your group can stay abreast.</td></tr>
+<tr><td>Hallway or doorway</td><td>If only one person fits, pause where there is room and let the other person clear the gap.</td><td>Turning a narrow opening into a contest over who has priority.</td></tr>
+<tr><td>Station passage</td><td>Read signs before choosing a route. Move out of the stream of people before checking directions, where space permits.</td><td>Stopping suddenly in the middle of a busy passage.</td></tr>
+<tr><td>Bus aisle</td><td>Make room for someone reaching the exit when you can do so safely; follow the operator’s directions.</td><td>Pushing past or treating a narrow aisle like a two-lane sidewalk.</td></tr>
+</tbody></table></div>
+<p>These are editorial suggestions for the situations described, rather than official access or right-of-way rules. If the suggested move would put someone near traffic, a platform edge, or another hazard, wait instead.</p>
+<h2>Passing someone who is walking more slowly</h2>
+<p>Wait for enough space to pass without contact. A brief “Excuse me, may I get by?” communicates the request. Allow time for the person to notice you and respond. They may not hear you, see you, or be able to move quickly.</p>
+<p>Do not use someone’s pace as evidence that they are inconsiderate. If the route is too narrow, accept a short wait. Leave room for mobility aids and companions; ask before offering physical assistance rather than moving a person or their equipment.</p>
+<blockquote>“No rush. I can wait until there’s more room.”</blockquote>
+<h2>Train doors are a separate situation</h2>
+<p>For Washington-area Metro riders, WMATA’s <a href="https://www.wmata.com/help/help-topics/trip-tools/being-nice-on-metro.html">Metro manners</a> guidance says to allow passengers to leave before boarding, then move farther inside rather than remaining at the entrance. It also cautions against holding train doors open. These are specific instructions for that system, not proof of a nationwide walking-side rule.</p>
+<p>WMATA’s <a href="https://www.wmata.com/initiatives/safety-and-security/bus-rail.html">bus and rail safety guidance</a> also tells passengers not to run in stations and to wait away from the platform edge. Making a train is not a reason to push through a bottleneck. Check your own transit operator’s current instructions.</p>
+<h2>When you both step the same way</h2>
+<p>Slow down, briefly hold your position if it is safe, and give the other person a clear opening. A small gesture or “After you” may settle the uncertainty faster than another sudden sidestep. There is no need to decide who caused the mix-up.</p>
+<blockquote>“After you. I’ll wait here.”</blockquote>
+<h2>A quick check before you stop</h2>
+<ul><li>Am I in a doorway, a narrow aisle, or the route people are using?</li><li>Is there a nearby space where I can pause without blocking access?</li><li>Can I give someone more room without asking them to move into a hazard?</li></ul>
+<p>The useful habit is to make the next movement easy to understand. Follow local directions, make room where you can, and leave room for people whose needs you cannot see.</p>
+<p class="muted">Sources checked December 16, 2026. The WMATA references support the specific boarding and station-safety points above. The other examples and suggested wording are Etiquettea’s editorial guidance.</p>`
+  },
+  {
     id: 'split-the-bill-fairly',
     updated: 'Dec 15, 2026',
     category: 'Dining',

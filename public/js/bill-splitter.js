@@ -57,6 +57,8 @@ if(typeof document!=='undefined'){
   const lines=['Dinner bill split: '+latest.people+' people'];
   if(latest.withoutDrinks)lines.push('Without drinks: '+groupText(latest.withoutDrinks)+' each ('+latest.withoutDrinks.count+' people)');
   if(latest.withDrinks)lines.push('Sharing drinks: '+groupText(latest.withDrinks)+' each ('+latest.withDrinks.count+' people)');
+  lines.push('Per-person amounts:');
+  latest.amounts.forEach((amount,i)=>lines.push('Person '+(i+1)+' ('+(i<latest.people-latest.drinkers?'No drinks':'Shares drinks')+'): '+money(amount)));
   lines.push('Total: '+money(latest.total),'Food shared by everyone; drinks shared by '+latest.drinkers+'. Tax and tip allocated by order cost.','https://etiquettea.com/tools/split-bill');
   const text=lines.join('\n');
   try{await navigator.clipboard.writeText(text);copyStatus.textContent='Breakdown copied.';fallback.hidden=true;}
