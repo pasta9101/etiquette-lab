@@ -37,3 +37,17 @@ Current owner action: none required for the published campaign. Account authenti
 - Original 1000 x 1500 question diagram matches the actual homepage's A/B/C/D options. AI-modified label is visible. No invented votes, results or endorsements.
 - Artwork source: scripts/build-homepage-pin.ps1. Posting brief: campaigns/pinterest-homepage-driving.json.
 - Native impressions, external clicks, genuine acquired visits and revenue have not been measured. Do not repost this as another first launch.
+
+## Homepage campaign: walking question
+
+- Published and verified December 16, 2026 (America/New_York), Pinterest account pesto91022.
+- Public Pin: https://www.pinterest.com/pin/270075308904122404/
+- Board: https://www.pinterest.com/pesto91022/everyday-social-etiquette/
+- Destination: https://etiquettea.com/?utm_source=pinterest&utm_medium=social&utm_campaign=walking_side#walking-question
+- New poll: https://etiquettea.com/poll/walking-side . It asks about hallways, subway-station passages, sidewalks and bus aisles with room to choose and no directional arrows. A: On the left; B: In the middle; C: On the right; D: Other. It does not declare one universal side correct.
+- Source commit: 72efb5c0b323073bf7128a9de157890d4b414309. Cloudflare Pages and Workers checks both completed successfully. Live main-page discovery and the linked poll rendered correctly.
+- At 390 x 844 in Edge device emulation, the walking poll's four choices and Submit button fit without visible horizontal overflow. Selecting an answer enabled Submit; reloaded without submitting. No production test vote, comment or like was created.
+- node scripts/build.mjs, node scripts/test.mjs and node pages/build.mjs passed, including new poll, isolated SQLite voting, homepage discovery, sitemap, RSS and image checks. RSS now contains 10 questions, 3 guides and 1 tool. Inclusion in a sitemap does not establish Google indexing.
+- Original 1000 x 1500 question diagram; 1200 x 630 social image. Scripts and campaign brief are stored in scripts/build-walking-pin.ps1 and campaigns/pinterest-walking-side.json. Descriptive alt text and operator disclosure supplied; public AI-modified label verified, no generated person or voice.
+- Clicked the public Pin destination once and followed the main-page card to the poll. This is operator validation, not acquired audience. Native impressions, outbound clicks, genuine site visits and revenue have not been measured for this campaign.
+- Do not repost this image as a new launch. Check available campaign statistics before choosing a distinct useful next promotion.
