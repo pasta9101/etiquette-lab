@@ -1,0 +1,30 @@
+# Etiquettea promotion and revenue ledger
+
+## First campaign: dinner calculator
+
+- Published December 15, 2026 (America/New_York).
+- Platform/account: Pinterest, pesto91022. The owner created and signed in to this account, then authorized both site updates and external promotion.
+- Public Pin: https://www.pinterest.com/pin/270075308904109275/
+- Board: https://www.pinterest.com/pesto91022/dining-etiquette-and-hosting/
+- Destination: https://etiquettea.com/tools/split-bill?utm_source=pinterest&utm_medium=social&utm_campaign=dinner_calculator
+- Original 1000 x 1500 PNG, English title and description, owner disclosure, descriptive alt text. AI-modified label is on; no AI-generated person or voice.
+- Verified on the public Pin: title, image, AI label and destination. Clicked Visit site once to verify that the actual calculator and new sharing controls load; that is operator testing, not genuine audience acquisition.
+- The site change is source commit 3bfbd51436ac4fd80edd0a803285df33c5438f54. Cloudflare Pages and Workers checks succeeded; the linked live calculator displayed the new Share calculator and Save on Pinterest actions.
+
+## Measurement baseline
+
+Before the campaign, Cloudflare Web Analytics displayed 0 page views and 0 visits for its last-24-hour period. The measurement was only about five hours old. This does not establish historical audience size. The account-home request count is a server-request metric and must not be reported as readers.
+
+Pinterest impressions, outbound clicks and attributable genuine site visits have not yet been measured. Revenue has not been measured. UTM parameters identify the campaign in tools that support those dimensions; they do not establish a user-level vote or revenue conversion rate.
+
+Do not repost this same image or draft as a new first launch. Inspect the actual Pin before publishing another campaign. Create a distinct useful guide Pin only after checking the first campaign's available data and current platform rules.
+
+## Revenue work priorities
+
+1. Bring people to the useful calculator and substantial guides through this first original Pin and search discovery. Use the corresponding landing page, with clear calls to related content and sharing.
+2. Read Pinterest impressions/outbound clicks, Web Analytics visits/page views and Google Search Console search clicks separately. Identify operator tests; never buy or manufacture engagement.
+3. Act on the existing AdSense application's actual decision. The last observed state was review pending, not approval. Do not resubmit a pending review. Before enabling ads, implement consent and privacy requirements for the actual ad setup.
+4. Once ads are running, calculate observed page RPM and revenue from the AdSense report. Revenue = ad-served page views / 1000 x observed page RPM is an accounting relationship, not a forecast; no page RPM or income estimate is currently established.
+5. Consider an original paid resource or relevant affiliate offer after genuine reader needs become clear. No affiliate program, storefront, subscription, purchase or new terms have been accepted. Any such signup or financial commitment needs the owner's direction.
+
+Current owner action: none required for the published campaign. Account authentication, a new legal agreement or payment may require the owner later; routine content edits, tests and authorized deployments do not need repeat approval.
