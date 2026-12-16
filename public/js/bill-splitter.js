@@ -62,6 +62,15 @@ if(typeof document!=='undefined'){
   try{await navigator.clipboard.writeText(text);copyStatus.textContent='Breakdown copied.';fallback.hidden=true;}
   catch{fallback.value=text;fallback.hidden=false;copyStatus.textContent='Select and copy the breakdown below.';}
  };
+ document.querySelector('#bill-share').onclick=async()=>{
+  const url='https://etiquettea.com/tools/split-bill?utm_source=share&utm_medium=referral&utm_campaign=dinner_calculator';
+  const status=document.querySelector('#bill-share-status'),manual=document.querySelector('#bill-share-fallback');
+  manual.hidden=true;status.textContent='';
+  try{
+   if(navigator.share)await navigator.share({title:'Dinner bill splitter for drinkers and nondrinkers',text:'Split shared food, drinks, tax and tip to the cent.',url});
+   else{await navigator.clipboard.writeText(url);status.textContent='Calculator link copied.';}
+  }catch(e){if(e.name==='AbortError')return;manual.value=url;manual.hidden=false;status.textContent='Select and copy the calculator link below.';}
+ };
  calculate();
 }
 

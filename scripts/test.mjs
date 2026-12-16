@@ -18,7 +18,8 @@ const req=(path,init={})=>new Request(origin+path,init);
 const contentPaths=['/','/about','/privacy','/contact','/methodology','/terms','/poll/split-bill','/poll/read-receipt','/poll/left-lane','/category/driving','/category/dining','/category/friendship','/category/work','/category/public-spaces','/category/digital-life','/tools/split-bill','/guides','/guides/split-the-bill-fairly','/guides/set-a-clear-response-boundary','/guides/ask-before-posting-photos'];
 const links=new Set();
 for(const path of contentPaths){const r=await worker.fetch(req(path),{DB});assert.equal(r.status,200,path);const html=await r.text();assert.ok(!/[가-힣]/.test(html),path+' is English');for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Script(m[1]);for(const m of html.matchAll(/href="(\/[^"\s]*)"/g))links.add(m[1].split('#')[0]);}
-for(const path of links)assert.equal((await worker.fetch(req(path||'/'),{DB})).status,200,'Internal link: '+path);
+const ASSETS={async fetch(request){try{const bytes=await readFile('public'+new URL(request.url).pathname);return new Response(bytes,{headers:{'Content-Type':'image/png'}});}catch{return new Response('Not found',{status:404});}}};
+for(const path of links)assert.equal((await worker.fetch(req(path||'/'),{DB,ASSETS})).status,200,'Internal link: '+path);
 const sitemap=await (await worker.fetch(req('/sitemap.xml'),{DB})).text();for(const path of contentPaths.filter(p=>p.startsWith('/guides')))assert.ok(sitemap.includes(path),'Sitemap: '+path);
 assert.equal((await worker.fetch(req('/missing'),{DB})).status,404);
 assert.equal((await worker.fetch(req('/api/polls/not-real'),{DB})).status,404);
@@ -272,3 +273,38 @@ assert.equal((primaryAnalyticsHtml.match(/static\.cloudflareinsights\.com/g)||[]
 assert.equal((home.match(/static\.cloudflareinsights\.com/g)||[]).length,0,'Local tests do not send analytics');
 
 console.log('PASS: English pages, embedded scripts, SQL vote counts, persistence across requests, duplicate protection, input and origin validation, honest database failure, 404 and sitemap.');
+
+// Social previews and shared calculator links must match the destination, never bill inputs.
+for(const path of ['/tools/split-bill','/guides/split-the-bill-fairly','/poll/split-bill']){
+ const html=await(await worker.fetch(req(path),{DB})).text();
+ assert.ok(html.includes('property="og:image" content="'+origin+'/images/dinner-bill-social.png"'));
+ assert.ok(html.includes('property="og:image:width" content="1200"'));
+ assert.ok(!html.includes('Nighttime highway traffic photographed by wang binghua'));
+}
+assert.ok(toolHtml.includes('Save on Pinterest'));
+assert.ok(!toolHtml.includes('assets.pinterest.com/js/pinit.js'),'No third-party Pinterest script');
+const pinLink=toolHtml.match(/href="(https:\/\/www.pinterest.com\/pin\/create\/button\/[^" ]+)"/)[1].replaceAll('&amp;','&');
+const pinParams=new URL(pinLink).searchParams;
+assert.equal(new URL(pinParams.get('url')).pathname,'/tools/split-bill');
+assert.equal(pinParams.get('media'),'https://etiquettea.com/images/dinner-bill-pin.png');
+for(const [name,width,height] of [['dinner-bill-pin.png',1000,1500],['dinner-bill-social.png',1200,630]]){
+ const bytes=await readFile('public/images/'+name);assert.equal(bytes.subarray(1,4).toString(),'PNG');assert.equal(bytes.readUInt32BE(16),width);assert.equal(bytes.readUInt32BE(20),height);
+ assert.equal((await worker.fetch(req('/images/'+name),{ASSETS})).status,200);
+}
+const calculatorNodes=new Map();
+const calculatorDocument={querySelector(selector){if(!calculatorNodes.has(selector))calculatorNodes.set(selector,fakeElement());return calculatorNodes.get(selector);},createElement:fakeElement};
+const calculatorInput={people:4,drinkers:3,food:381.91,drinks:60,taxRate:10,tipRate:20};
+calculatorDocument.querySelector('#bill-form').elements={namedItem:key=>({value:String(calculatorInput[key])})};
+let calculatorShared=null,calculatorCopied='';
+const calculatorNavigator={clipboard:{async writeText(text){calculatorCopied=text;}}};
+const calculatorCode=await readFile('public/js/bill-splitter.js','utf8');
+new Script(calculatorCode.replace('export function calculateBill','function calculateBill')).runInNewContext({document:calculatorDocument,navigator:calculatorNavigator});
+await calculatorNodes.get('#bill-share').onclick();
+assert.equal(new URL(calculatorCopied).pathname,'/tools/split-bill');assert.ok(!calculatorCopied.includes('381.91'));
+calculatorNavigator.share=async payload=>{calculatorShared=payload;};
+await calculatorNodes.get('#bill-share').onclick();assert.equal(calculatorShared.url,calculatorCopied);assert.ok(!JSON.stringify(calculatorShared).includes('381.91'));
+calculatorNavigator.share=async()=>{const error=Error('Cancelled');error.name='AbortError';throw error;};
+await calculatorNodes.get('#bill-share').onclick();assert.equal(calculatorNodes.get('#bill-share-fallback').hidden,true);
+delete calculatorNavigator.share;calculatorNavigator.clipboard.writeText=async()=>{throw Error('Blocked');};
+await calculatorNodes.get('#bill-share').onclick();assert.equal(calculatorNodes.get('#bill-share-fallback').value,calculatorCopied);assert.equal(calculatorNodes.get('#bill-share-fallback').hidden,false);
+console.log('PASS: relevant social images, Pinterest destination, exact image sizes, native share/copy/cancel and private-input isolation.');

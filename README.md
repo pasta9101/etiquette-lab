@@ -33,3 +33,11 @@ Cloudflare Pages project `etiquettea` builds the `main` branch with root directo
 The `DB` binding uses D1. Migrations `0000` through `0003` have already been applied to production. Do not run them again blindly or seed production with test votes, comments, or likes. Local tests use an isolated in-memory SQLite database.
 
 See [COMMUNITY_OPERATIONS.md](COMMUNITY_OPERATIONS.md), [IMAGE_CREDITS.md](IMAGE_CREDITS.md), and [GROWTH_PLAN.md](GROWTH_PLAN.md) for moderation, photography, and audience development notes. [OUTREACH_PLAN.md](OUTREACH_PLAN.md) contains platform research and ready post drafts; [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) records the request audit and remaining account dependencies.
+
+## Calculator promotion assets
+
+The calculator, its dining guide, and its poll now use an original 1200 x 630 dinner-calculator social preview instead of a missing or unrelated preview. A separate 1000 x 1500 worked-example card is ready for Pinterest. Both PNGs live in public/images; rebuild them on Windows with scripts/build-share-images.ps1. The exact amounts match the calculator's documented four-person example. These are AI-assisted original typographic diagrams, with no third-party photograph or invented response counts.
+
+campaigns/pinterest-dinner-calculator.json contains the first Pin title, description, destination, image, accessibility text and disclosure. It is a posting brief, not evidence that a Pin has been published. Record the actual published URL separately after verifying it.
+
+The calculator's Share calculator action shares a public tool link without input values. Save on Pinterest opens a user-reviewed composer with the correct card and destination; no Pinterest SDK is embedded. Existing users can share before voting.
