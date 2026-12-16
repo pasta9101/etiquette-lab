@@ -1,0 +1,16 @@
+{
+  "platform": "Threads",
+  "status": "prepared_not_published",
+  "prepared_date": "2026-12-16",
+  "date_timezone": "America/New_York",
+  "account": null,
+  "text": "Hallway. Subway station. Sidewalk. Bus aisle.\n\nWith room to choose and no directional arrows, where do you walk: left, middle, or right?\n\nI run Etiquettea, an independent etiquette site. Vote on the new walking question and compare actual responses:\nhttps://etiquettea.com/?utm_source=threads&utm_medium=social&utm_campaign=walking_side#walking-question\n\nNo universal right answer is assumed. Follow posted directions and make room for others.",
+  "destination": "https://etiquettea.com/?utm_source=threads&utm_medium=social&utm_campaign=walking_side#walking-question",
+  "public_post": null,
+  "posting_checks": [
+    "Inspect the existing signed-in account and current platform rules before posting.",
+    "Publish one original operator-disclosed question; no unsolicited replies, DMs or repeated link posts.",
+    "Stop if account creation, a new agreement, CAPTCHA or new sensitive access is required.",
+    "Record the actual public post URL and verify the homepage anchor after posting."
+  ]
+}

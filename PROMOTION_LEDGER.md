@@ -51,3 +51,11 @@ Current owner action: none required for the published campaign. Account authenti
 - Original 1000 x 1500 question diagram; 1200 x 630 social image. Scripts and campaign brief are stored in scripts/build-walking-pin.ps1 and campaigns/pinterest-walking-side.json. Descriptive alt text and operator disclosure supplied; public AI-modified label verified, no generated person or voice.
 - Clicked the public Pin destination once and followed the main-page card to the poll. This is operator validation, not acquired audience. Native impressions, outbound clicks, genuine site visits and revenue have not been measured for this campaign.
 - Do not repost this image as a new launch. Check available campaign statistics before choosing a distinct useful next promotion.
+
+## Expansion beyond Pinterest: prepared, not published
+
+- December 16, 2026: the owner explicitly requested promotion on other platforms rather than only Pinterest. Routine, honest site promotion is authorized; account creation, new agreements, payments, sensitive disclosures and important new permissions remain outside that authorization.
+- Prepared campaigns/threads-walking-side.json (443 characters) and campaigns/reddit-walking-side.json. Both point to the new walking-question card on the homepage, use distinct UTM sources and disclose the operator's connection to the site. Reddit also states the commercial purpose, intended US adult audience and optional/public/private fields.
+- Reopened the official r/SampleSize moderator announcement on December 16: Marketing is the relevant commercial flair; an accurate demographic belongs at the end of the title. The full current rules/posting form must still be inspected before submission.
+- Publication is blocked before account inspection: the Edge window is minimized and the available UI entry point fails to restore it. The separate native helper is also unavailable. Asked the owner to restore Edge. Existing Threads/Reddit sessions have not been inspected, so neither is described as signed in or missing an account.
+- No Threads or Reddit post has been published, no new account has been created, and no reach, click or revenue outcome is established. Inspect each platform and own recent posts before submitting one prepared post; record the actual public URL and any moderation state.

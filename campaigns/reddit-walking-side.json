@@ -1,0 +1,23 @@
+{
+  "platform": "Reddit",
+  "community": "r/SampleSize",
+  "status": "prepared_not_published",
+  "prepared_date": "2026-12-16",
+  "date_timezone": "America/New_York",
+  "account": null,
+  "required_flair": "Marketing",
+  "title": "Walking in hallways, stations and sidewalks: left, middle, or right? (US adults 18+)",
+  "body": "I run Etiquettea, an independent social etiquette site and a commercial project intended to support itself through advertising. I am inviting US adults aged 18 or older to answer one multiple-choice question about walking in shared spaces.\n\nThink of hallways, subway-station passages, sidewalks and bus aisles when there is room to choose a side and no directional arrows. The question asks about your usual habit, not a universal rule.\n\nThe link opens the New question card on the homepage. Choose Open the question, select one answer, then Submit to see actual responses. No account is required. An essential browser cookie helps limit repeat votes. Country and US state are optional and self-reported. An optional Other explanation is private. The separate discussion after voting is optional and public; please omit identifying details.\n\nThis is a voluntary opinion poll, not academic research or a representative sample. There is no payment or prize.\n\nQuestion: https://etiquettea.com/?utm_source=reddit&utm_medium=community&utm_campaign=walking_side#walking-question\n\nPrivacy: https://etiquettea.com/privacy",
+  "destination": "https://etiquettea.com/?utm_source=reddit&utm_medium=community&utm_campaign=walking_side#walking-question",
+  "public_post": null,
+  "rules_source": "https://www.reddit.com/r/SampleSize/comments/w8oqrs/flair_title_demographic_and_everyone_and_reposts/",
+  "rules_checked_date": "2026-12-16",
+  "posting_checks": [
+    "Recheck the live sidebar and posting form; the older moderator announcement does not supersede newer rules.",
+    "Use the actual Marketing flair; the title already includes the requested US adult demographic.",
+    "Do not put a survey invitation in another user's comments or unsolicited private messages.",
+    "Inspect own recent posts before submitting to avoid a duplicate.",
+    "If filtered or removed, record the state and stop; do not delete or use another account to evade moderation.",
+    "Stop if account creation, a new agreement, CAPTCHA or new sensitive access is required."
+  ]
+}
