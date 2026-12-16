@@ -28,3 +28,12 @@ Do not repost this same image or draft as a new first launch. Inspect the actual
 5. Consider an original paid resource or relevant affiliate offer after genuine reader needs become clear. No affiliate program, storefront, subscription, purchase or new terms have been accepted. Any such signup or financial commitment needs the owner's direction.
 
 Current owner action: none required for the published campaign. Account authentication, a new legal agreement or payment may require the owner later; routine content edits, tests and authorized deployments do not need repeat approval.
+## Homepage campaign: driving question
+
+- Public Pin: https://www.pinterest.com/pin/270075308904109596/
+- Board: https://www.pinterest.com/pesto91022/everyday-social-etiquette/
+- Destination: https://etiquettea.com/?utm_source=pinterest&utm_medium=social&utm_campaign=homepage_driving
+- Published in the prior session; individual Pin and exact homepage destination verified December 16, 2026 after the prior computer-use interruption.
+- Original 1000 x 1500 question diagram matches the actual homepage's A/B/C/D options. AI-modified label is visible. No invented votes, results or endorsements.
+- Artwork source: scripts/build-homepage-pin.ps1. Posting brief: campaigns/pinterest-homepage-driving.json.
+- Native impressions, external clicks, genuine acquired visits and revenue have not been measured. Do not repost this as another first launch.
