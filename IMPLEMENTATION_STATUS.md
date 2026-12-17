@@ -17,7 +17,7 @@ Checked December 15, 2026. Primary site: https://etiquettea.com/
 | Search discovery | Canonical .com URLs, titles/descriptions, robots, sitemap, metadata | Search Console sitemap processed successfully with 26 discovered pages; homepage URL Inspection reports Page is indexed; this does not establish indexing for all 26 URLs |
 | Traffic measurement | Cloudflare Web Analytics enabled; primary host edge injection plus explicit preview-host snippet | Automated host-selection checks and post-deploy single-beacon verification; measurements begin after setup, not retroactively |
 | AdSense submission | Ownership and review request completed previously | Review pending, not approval; no need to repeat the request |
-| Other platform promotion | Prioritized Threads, Pinterest, r/SampleSize and Product Hunt; tailored transparent drafts and a seven-day checklist | See OUTREACH_PLAN.md. Posting requires the owner to identify the account and authorize the destination. No posts have been sent |
+| Other platform promotion | Three Pinterest Pins recorded; Threads and Reddit drafts prepared | Routine honest promotion is authorized. Current cloud browser is signed out; identify the existing account and check live rules/recent posts after login. See PROMOTION_LEDGER.md. |
 | Continuing work | Existing daily check/improvement automation retained and its handoff updated | Scheduled checks are not continuous 24/7 execution. Report actual results and concrete blockers; never imply work occurred between runs |
 
 ## Baseline interpretation
@@ -26,8 +26,10 @@ At the initial check on December 15, Cloudflare showed 2,038 successful requests
 
 The database check recorded one saved vote, zero public comments and zero likes. Counts are a dated observation, not a live counter. No traffic, income, advertising approval or search ranking is guaranteed.
 
-## Operator actions
+## Current continuation (December 16, 2026)
 
-1. Identify the social account to use for the first Threads post or Pinterest Pin. The prepared draft and matching destination are in OUTREACH_PLAN.md.
-2. Review the AdSense dashboard when Google sends an update. Act on an actual requested fix; do not repeatedly resubmit a pending review.
-3. After measurement accumulates, compare genuine readers and participation by topic. Improve useful content based on observed questions rather than publishing duplicate filler.
+1. Restore authenticated access in the controllable browser for the existing Threads/Reddit account. Then check the current account, recent own posts and live rules before submitting the prepared homepage campaign. Existing approval covers routine honest posts; do not ask again merely to publish them.
+2. Restore authenticated Cloudflare/Search Console/AdSense access to read visits/page views, search clicks and the actual review/revenue state. No current figures were observed in this session, so old baselines are not reused as current results.
+3. Recheck the new guide and homepage at 390px in a supported browser test environment. Workspace Chromium is missing, the official download received HTTP 403, and cloud-browser localhost access is unavailable. Desktop live guide and calculator are accessible; automated isolated tests pass. Do not describe the new mobile check as passed.
+
+The new walking guide and exact-cent calculator copy work are detailed in PROMOTION_LEDGER.md. Source edits are made in guides.mjs, worker/index.js and public/js/bill-splitter.js; dist remains generated output.
