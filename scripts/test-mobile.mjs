@@ -33,11 +33,13 @@ try{
    assert.ok(await submit.isEnabled(),'Selection enables Submit; no vote is submitted');
   }
   if(path==='/tools/split-bill'){
-   const cta=await page.locator('.tool-poll-link a.primary').evaluate(el=>{const s=getComputedStyle(el);return {color:s.color,background:s.backgroundImage};});
+   const cta=await page.locator('.tool-poll-link a.primary').evaluate(el=>{const s=getComputedStyle(el);return {color:s.color,background:s.backgroundImage,backgroundColor:s.backgroundColor};});
    const rgb=value=>value.match(/[\d.]+/g).slice(0,3).map(Number);
    const luminance=channels=>channels.map(c=>{c/=255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;}).reduce((sum,c,i)=>sum+c*[.2126,.7152,.0722][i],0);
    const textL=luminance(rgb(cta.color));
-   for(const color of cta.background.match(/rgba?\([^)]*\)/g)||[]){const bgL=luminance(rgb(color));assert.ok((Math.max(textL,bgL)+.05)/(Math.min(textL,bgL)+.05)>=4.5,'Poll link contrast stays readable on the mint button');}
+   const backgrounds=cta.background.match(/rgba?\([^)]*\)/g)||[cta.backgroundColor];
+   assert.ok(backgrounds.length,'CTA background must be measurable');
+   for(const color of backgrounds){const bgL=luminance(rgb(color));assert.ok((Math.max(textL,bgL)+.05)/(Math.min(textL,bgL)+.05)>=4.5,'Poll link contrast stays readable on the mint button');}
    await page.getByLabel('Tax and tip entry',{exact:true}).selectOption('amounts');
    assert.ok(await page.getByRole('spinbutton',{name:'Tax total from receipt (USD)',exact:true}).isEnabled());
    assert.equal(await page.getByRole('spinbutton',{name:'Tax (%)',exact:true}).isVisible(),false);
