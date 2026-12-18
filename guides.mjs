@@ -36,7 +36,7 @@ export const guides = [
   },
   {
     id: 'split-the-bill-fairly',
-    updated: 'Dec 15, 2026',
+    updated: 'Dec 17, 2026',
     category: 'Dining',
     title: 'How to split a dinner bill fairly when friends order differently',
     deck: 'Three ways to split a group bill, a worked example, and words for raising the question without making it personal.',
@@ -59,9 +59,13 @@ export const guides = [
 <h2>Check the receipt before you calculate</h2>
 <ol><li><strong>Settle the shared subtotal.</strong> Identify the food everyone shared and which drinks belong to the smaller group. Apply discounts or deposits before comparing what remains to pay. If people ordered different individual meals, add those orders separately; the shared-food calculator does not itemize them.</li>
 <li><strong>Read the actual tax and service-charge lines.</strong> Ask the restaurant what an unfamiliar charge covers and whether a gratuity is already included before deciding on an additional tip. Do not automatically add the example’s 20% to every receipt.</li>
-<li><strong>Compare the final totals.</strong> Our calculator assumes one tax rate for both food and drinks and a tip on the pre-tax subtotal. If the receipt uses different tax bases or includes extra fees, use its actual amounts and agree on how to allocate them. Do not force the receipt to fit the example.</li>
+<li><strong>Compare the final totals.</strong> Percentage mode assumes one tax rate for both food and drinks and a tip on the pre-tax subtotal. Exact amounts mode accepts the tax and tip totals instead. If the receipt uses different tax bases or includes extra fees, agree on how to allocate them. Do not force the receipt to fit the example.</li>
 <li><strong>Assign every cent.</strong> When division leaves an extra cent, agree who pays it. A range such as $12.34–$12.35 per person needs an individual breakdown so the payments still add up.</li></ol>
-<p>The <a href="/tools/split-bill">dinner bill splitter</a> shows each person’s exact share. Tax and tip are rounded separately on the full subtotal before their combined total is allocated. For example, 9.2% of $3.75 is $0.345, rounded to $0.35. That arithmetic convention explains the tool’s result; the restaurant’s receipt is still what you need to reconcile.</p>
+<p>The <a href="/tools/split-bill">dinner bill splitter</a> shows each person’s exact share. In Percentage mode, tax and tip are rounded separately on the full subtotal before their combined total is allocated. For example, 9.2% of $3.75 is $0.345, rounded to $0.35. That arithmetic convention explains the tool’s result; the restaurant’s receipt is still what you need to reconcile.</p>
+<h2>Use the tax and tip amounts from the receipt</h2>
+<p>You do not have to work backward from a receipt total to guess a tax percentage. In the <a href="/tools/split-bill">bill splitter</a>, choose <strong>Exact amounts (USD)</strong> under Tax and tip entry. Enter the receipt’s tax total and the tip your group has chosen. A zero tip input is available when no additional tip applies; the tool does not decide whether a service charge is a gratuity.</p>
+<p>For example, keep the four-person $140 food and $60 drinks setup above, but enter $18.37 tax and $35.00 tip. The total is $253.37. Allocating those amounts proportionally to assigned food and drinks gives the nondrinker $44.34, two drinkers $69.68 each, and the last drinker $69.67. The per-person breakdown identifies who receives the remainder cent.</p>
+<p>This preserves the entered receipt totals; it does not determine how a restaurant taxed each item. If your group wants tax charged only to particular orders, or food was not shared equally, use an itemized method. Account for discounts, deposits, and separate service charges before settling the final amount. Agree on the allocation before sending payment requests.</p>
 <h2>One question for the next dinner</h2>
 <p>Ask: “Would everyone still choose this plan if we explained it before ordering?” A fair conversation does not require sharing private financial details. It does require giving people a clear way to state a preference.</p>`
   },

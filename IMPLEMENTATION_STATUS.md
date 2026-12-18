@@ -26,10 +26,12 @@ At the initial check on December 15, Cloudflare showed 2,038 successful requests
 
 The database check recorded one saved vote, zero public comments and zero likes. Counts are a dated observation, not a live counter. No traffic, income, advertising approval or search ranking is guaranteed.
 
-## Current continuation (December 16, 2026)
+## Current continuation (December 17, 2026)
 
 1. Restore authenticated access in the controllable browser for the existing Threads/Reddit account. Then check the current account, recent own posts and live rules before submitting the prepared homepage campaign. Existing approval covers routine honest posts; do not ask again merely to publish them.
 2. Restore authenticated Cloudflare/Search Console/AdSense access to read visits/page views, search clicks and the actual review/revenue state. No current figures were observed in this session, so old baselines are not reused as current results.
-3. Recheck the new guide and homepage at 390px in a supported browser test environment. Workspace Chromium is missing, the official download received HTTP 403, and cloud-browser localhost access is unavailable. Desktop live guide and calculator are accessible; automated isolated tests pass. Do not describe the new mobile check as passed.
+3. Mobile regression is now complete in an isolated Chromium environment: five routes fit 390 x 844, homepage Submit is inside the first viewport, fee-mode switching and exact totals pass, and the calculator poll link meets the tested contrast threshold. scripts/test-mobile.mjs blocks external requests and never submits a poll. This resolves the prior mobile blocker; it is emulation, not physical-device testing.
 
 The new walking guide and exact-cent calculator copy work are detailed in PROMOTION_LEDGER.md. Source edits are made in guides.mjs, worker/index.js and public/js/bill-splitter.js; dist remains generated output.
+
+December 17: Added exact receipt tax/tip entry, stale-result clearing, accessible mode selection and legible article primary links. Updated the dining guide. Current traffic, social and revenue dashboards remain unobserved because the cloud session is signed out. See PROMOTION_LEDGER.md for dated evidence.

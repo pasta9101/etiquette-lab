@@ -1,0 +1,60 @@
+// Optional local UI smoke test: install Playwright and Chromium before running.
+// All requests are restricted to the disposable local preview, never production.
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+const require=createRequire(import.meta.url);
+const {chromium}=require('playwright');
+const launch={headless:true};
+if(process.env.ETIQUETTEA_CHROMIUM_MODULE){
+ const {default:binary}=await import(process.env.ETIQUETTEA_CHROMIUM_MODULE);
+ launch.executablePath=await binary.executablePath();launch.args=binary.args;
+}
+const server=spawn(process.execPath,['scripts/preview.mjs']);
+let browser;
+try{
+ await Promise.race([once(server.stdout,'data'),once(server,'exit').then(([code])=>{throw Error('Local preview exited: '+code);})]);
+ browser=await chromium.launch(launch);
+ const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+ await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+ const page=await context.newPage(),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ for(const path of ['/','/poll/walking-side','/guides/walking-etiquette-shared-spaces','/guides/split-the-bill-fairly','/tools/split-bill']){
+  await page.goto('http://127.0.0.1:4173'+path);await page.waitForLoadState('networkidle');
+  const box=await page.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth}));
+  assert.ok(box.scroll<=box.viewport,'No horizontal overflow: '+path);
+  console.log(path,JSON.stringify(box));
+  if(path==='/'||path==='/poll/walking-side'){
+   const submit=page.getByRole('button',{name:'Submit vote',exact:true}),rect=await submit.boundingBox();
+   if(path==='/')assert.ok(rect.y+rect.height<=844,'Homepage Submit fits the first 844px viewport');
+   console.log('Submit bounds',JSON.stringify(rect));
+   await page.locator('#choices').getByText(path==='/'?'Move right when it is safe':'On the right',{exact:true}).click();
+   assert.ok(await submit.isEnabled(),'Selection enables Submit; no vote is submitted');
+  }
+  if(path==='/tools/split-bill'){
+   const cta=await page.locator('.tool-poll-link a.primary').evaluate(el=>{const s=getComputedStyle(el);return {color:s.color,background:s.backgroundImage};});
+   const rgb=value=>value.match(/[\d.]+/g).slice(0,3).map(Number);
+   const luminance=channels=>channels.map(c=>{c/=255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;}).reduce((sum,c,i)=>sum+c*[.2126,.7152,.0722][i],0);
+   const textL=luminance(rgb(cta.color));
+   for(const color of cta.background.match(/rgba?\([^)]*\)/g)||[]){const bgL=luminance(rgb(color));assert.ok((Math.max(textL,bgL)+.05)/(Math.min(textL,bgL)+.05)>=4.5,'Poll link contrast stays readable on the mint button');}
+   await page.getByLabel('Tax and tip entry',{exact:true}).selectOption('amounts');
+   assert.ok(await page.getByRole('spinbutton',{name:'Tax total from receipt (USD)',exact:true}).isEnabled());
+   assert.equal(await page.getByRole('spinbutton',{name:'Tax (%)',exact:true}).isVisible(),false);
+   for(const [label,value] of [['Tax total from receipt (USD)','18.37'],['Tip total (USD)','35']])await page.getByRole('spinbutton',{name:label,exact:true}).fill(value);
+   await page.getByRole('button',{name:'Calculate split',exact:true}).click();
+   assert.equal(await page.locator('#bill-total').innerText(),'$253.37');
+   await page.getByText('Per-person breakdown',{exact:true}).click();
+   const rows=await page.locator('#bill-rows').innerText();
+   for(const amount of ['$44.34','$69.68','$69.67'])assert.ok(rows.includes(amount),'Receipt allocation '+amount);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390,'Expanded results fit');
+   if(process.env.ETIQUETTEA_MOBILE_SCREENSHOT)await page.screenshot({path:process.env.ETIQUETTEA_MOBILE_SCREENSHOT,fullPage:true});
+   await page.getByLabel('Tax and tip entry',{exact:true}).selectOption('rates');
+   assert.equal(await page.locator('#bill-result').isVisible(),false,'Mode switch clears stale results');
+   await page.getByRole('button',{name:'Calculate split',exact:true}).click();
+   assert.equal(await page.locator('#bill-total').innerText(),'$260.00');
+  }
+ }
+ assert.deepEqual(errors,[],'No browser JavaScript errors');
+ console.log('PASS: isolated 390x844 rendering, selection, fee mode switching and exact totals. No production requests or submissions.');
+}finally{if(browser)await browser.close();server.kill();}

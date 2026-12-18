@@ -1,19 +1,23 @@
 export function calculateBill(input){
- const {people,drinkers,food,drinks,taxRate,tipRate}=input;
+ const {people,drinkers,food,drinks,taxRate,tipRate,taxAmount,tipAmount,feeMode='rates'}=input;
+ if(!['rates','amounts'].includes(feeMode))throw Error('Choose percentages or exact amounts for tax and tip.');
  if(!Number.isInteger(people)||people<1||people>50)throw Error('Choose 1–50 people.');
  if(!Number.isInteger(drinkers)||drinkers<0||drinkers>people)throw Error('The number sharing drinks must be between zero and the number of people.');
- for(const [label,value,max] of [['Food',food,100000],['Drinks',drinks,100000],['Tax',taxRate,100],['Tip',tipRate,100]])if(!Number.isFinite(value)||value<0||value>max)throw Error(label+' is outside the supported range.');
+ for(const [label,value,max] of [['Food',food,100000],['Drinks',drinks,100000],...(feeMode==='amounts'?[['Tax amount',taxAmount,100000],['Tip amount',tipAmount,100000]]:[['Tax',taxRate,100],['Tip',tipRate,100]])])if(!Number.isFinite(value)||value<0||value>max)throw Error(label+' is outside the supported range.');
  const hundredths=(value,label)=>{
   const scaled=value*100,units=Math.round(scaled);
   if(Math.abs(scaled-units)>0.000001)throw Error(label+' supports up to two decimal places.');
   return units;
  };
  const foodCents=hundredths(food,'Food'),drinkCents=hundredths(drinks,'Drinks');
- const taxBasisPoints=hundredths(taxRate,'Tax'),tipBasisPoints=hundredths(tipRate,'Tip');
  if(drinkCents>0&&!drinkers)throw Error('Choose who is sharing the drinks, or set drinks to zero.');
  // Integer cents × integer basis points avoid binary floating-point half-cent errors.
  const roundFee=basisPoints=>Math.floor((subtotal*basisPoints+5000)/10000);
- const subtotal=foodCents+drinkCents,tax=roundFee(taxBasisPoints),tip=roundFee(tipBasisPoints),fees=tax+tip;
+ const subtotal=foodCents+drinkCents;
+ const tax=feeMode==='amounts'?hundredths(taxAmount,'Tax amount'):roundFee(hundredths(taxRate,'Tax'));
+ const tip=feeMode==='amounts'?hundredths(tipAmount,'Tip amount'):roundFee(hundredths(tipRate,'Tip'));
+ const fees=tax+tip;
+ if(!subtotal&&fees)throw Error('Enter a food or drinks subtotal before allocating tax and tip.');
  const nondrinkers=people-drinkers;
  const bases=Array.from({length:people},(_,i)=>Math.floor(foodCents/people)+(i<foodCents%people?1:0)+(i>=nondrinkers?(Math.floor(drinkCents/drinkers)+(i-nondrinkers<drinkCents%drinkers?1:0)):0));
  const feeParts=bases.map(base=>subtotal?Math.floor(fees*base/subtotal):0);
@@ -22,7 +26,7 @@ export function calculateBill(input){
  for(let i=0;i<remaining;i++)feeParts[priority[i].i]++;
  const amounts=bases.map((base,i)=>base+feeParts[i]);
  const range=list=>list.length?{min:Math.min(...list),max:Math.max(...list),count:list.length}:null;
- return {people,drinkers,foodCents,drinkCents,subtotal,tax,tip,total:subtotal+fees,amounts,withoutDrinks:range(amounts.slice(0,nondrinkers)),withDrinks:range(amounts.slice(nondrinkers))};
+ return {feeMode,people,drinkers,foodCents,drinkCents,subtotal,tax,tip,total:subtotal+fees,amounts,withoutDrinks:range(amounts.slice(0,nondrinkers)),withDrinks:range(amounts.slice(nondrinkers))};
 }
 if(typeof document!=='undefined'){
  const form=document.querySelector('#bill-form'),error=document.querySelector('#bill-error'),result=document.querySelector('#bill-result'),body=document.querySelector('#bill-rows'),copy=document.querySelector('#bill-copy'),copyStatus=document.querySelector('#bill-copy-status'),fallback=document.querySelector('#bill-copy-fallback');
@@ -31,6 +35,7 @@ if(typeof document!=='undefined'){
  const groupText=group=>group?(money(group.min)+(group.max!==group.min?'–'+money(group.max):'')):'—';
  function render(data){
   latest=data;error.textContent='';result.hidden=false;body.replaceChildren();
+  document.querySelector('#bill-fee-note').textContent=data.feeMode==='amounts'?'Exact tax and tip amounts, allocated in proportion to assigned food and drinks.':'Tax and tip calculated from the entered percentages on the pre-tax subtotal.';
   document.querySelector('#bill-total').textContent=money(data.total);
   document.querySelector('#bill-tax-total').textContent=money(data.tax);
   document.querySelector('#bill-tip-total').textContent=money(data.tip);
@@ -47,11 +52,30 @@ if(typeof document!=='undefined'){
   copy.disabled=false;copyStatus.textContent='';fallback.hidden=true;
  }
  function calculate(){
-  try{const fields=Object.fromEntries(['people','drinkers','food','drinks','taxRate','tipRate'].map(key=>[key,Number(form.elements.namedItem(key).value)]));render(calculateBill(fields));}
+  try{
+   const feeMode=form.elements.namedItem('feeMode').value;
+   const keys=['people','drinkers','food','drinks',...(feeMode==='amounts'?['taxAmount','tipAmount']:['taxRate','tipRate'])];
+   const fields=Object.fromEntries(keys.map(key=>{
+    const value=form.elements.namedItem(key).value.trim();
+    if(value==='')throw Error('Complete each active field; enter 0 when no amount applies.');
+    return [key,Number(value)];
+   }));
+   render(calculateBill({...fields,feeMode}));
+  }
   catch(e){latest=null;result.hidden=true;copy.disabled=true;error.textContent=e.message;}
  }
  form.addEventListener('submit',event=>{event.preventDefault();calculate();});
- form.addEventListener('input',()=>{latest=null;result.hidden=true;copy.disabled=true;error.textContent='';});
+ function invalidate(){latest=null;result.hidden=true;copy.disabled=true;error.textContent='';copyStatus.textContent='';fallback.hidden=true;}
+ function updateFeeMode(){
+  const exact=form.elements.namedItem('feeMode').value==='amounts';
+  document.querySelector('#bill-rate-inputs').hidden=exact;
+  document.querySelector('#bill-amount-inputs').hidden=!exact;
+  for(const key of ['taxRate','tipRate'])form.elements.namedItem(key).disabled=exact;
+  for(const key of ['taxAmount','tipAmount'])form.elements.namedItem(key).disabled=!exact;
+  invalidate();
+ }
+ form.addEventListener('input',invalidate);
+ form.elements.namedItem('feeMode').addEventListener('change',updateFeeMode);
  copy.onclick=async()=>{
   if(!latest)return;
   const lines=['Dinner bill split: '+latest.people+' people'];
@@ -59,6 +83,7 @@ if(typeof document!=='undefined'){
   if(latest.withDrinks)lines.push('Sharing drinks: '+groupText(latest.withDrinks)+' each ('+latest.withDrinks.count+' people)');
   lines.push('Per-person amounts:');
   latest.amounts.forEach((amount,i)=>lines.push('Person '+(i+1)+' ('+(i<latest.people-latest.drinkers?'No drinks':'Shares drinks')+'): '+money(amount)));
+  lines.push('Tax: '+money(latest.tax),'Tip: '+money(latest.tip),latest.feeMode==='amounts'?'Tax and tip entered as exact amounts.':'Tax and tip calculated from percentages.');
   lines.push('Total: '+money(latest.total),'Food shared by everyone; drinks shared by '+latest.drinkers+'. Tax and tip allocated by order cost.','https://etiquettea.com/tools/split-bill');
   const text=lines.join('\n');
   try{await navigator.clipboard.writeText(text);copyStatus.textContent='Breakdown copied.';fallback.hidden=true;}
@@ -73,6 +98,6 @@ if(typeof document!=='undefined'){
    else{await navigator.clipboard.writeText(url);status.textContent='Calculator link copied.';}
   }catch(e){if(e.name==='AbortError')return;manual.value=url;manual.hidden=false;status.textContent='Select and copy the calculator link below.';}
  };
- calculate();
+ updateFeeMode();calculate();
 }
 

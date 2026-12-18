@@ -250,7 +250,7 @@ for(const people of [1,2,3,7,50])for(const drinkers of [0,people])for(const food
 }
 for(const changes of [{people:0},{people:51},{people:2.5},{drinkers:5},{drinkers:-1},{food:-1},{food:NaN},{drinks:Infinity},{taxRate:101},{tipRate:-1},{drinkers:0,drinks:1}])assert.throws(()=>calculateBill({people:4,drinkers:3,food:140,drinks:60,taxRate:10,tipRate:20,...changes}));
 const toolHtml=await(await worker.fetch(req('/tools/split-bill'),{DB})).text();
-assert.ok(toolHtml.includes('type="module" src="/js/bill-splitter.js?v=20261216-1"'));
+assert.ok(toolHtml.includes('type="module" src="/js/bill-splitter.js?v=20261217-1"'));
 assert.ok(toolHtml.includes('Calculations stay in your browser.'));
 assert.ok(toolHtml.includes('$45.50')&&toolHtml.includes('$71.50'));
 assert.ok(sitemap.includes('/tools/split-bill'));
@@ -293,8 +293,9 @@ for(const [name,width,height] of [['dinner-bill-pin.png',1000,1500],['dinner-bil
 }
 const calculatorNodes=new Map();
 const calculatorDocument={querySelector(selector){if(!calculatorNodes.has(selector))calculatorNodes.set(selector,fakeElement());return calculatorNodes.get(selector);},createElement:fakeElement};
-const calculatorInput={people:4,drinkers:3,food:381.91,drinks:60,taxRate:10,tipRate:20};
-calculatorDocument.querySelector('#bill-form').elements={namedItem:key=>({value:String(calculatorInput[key])})};
+const calculatorInput={people:4,drinkers:3,food:381.91,drinks:60,taxRate:10,tipRate:20,feeMode:'rates',taxAmount:20,tipAmount:40};
+const calculatorFields=Object.fromEntries(Object.keys(calculatorInput).map(key=>{const field=fakeElement();Object.defineProperty(field,'value',{get:()=>String(calculatorInput[key]),set:value=>{calculatorInput[key]=value;}});return [key,field];}));
+calculatorDocument.querySelector('#bill-form').elements={namedItem:key=>calculatorFields[key]};
 let calculatorShared=null,calculatorCopied='';
 const calculatorNavigator={clipboard:{async writeText(text){calculatorCopied=text;}}};
 const calculatorCode=await readFile('public/js/bill-splitter.js','utf8');
@@ -317,6 +318,26 @@ calculatorNavigator.share=async()=>{const error=Error('Cancelled');error.name='A
 await calculatorNodes.get('#bill-share').onclick();assert.equal(calculatorNodes.get('#bill-share-fallback').hidden,true);
 delete calculatorNavigator.share;calculatorNavigator.clipboard.writeText=async()=>{throw Error('Blocked');};
 await calculatorNodes.get('#bill-share').onclick();assert.equal(calculatorNodes.get('#bill-share-fallback').value,calculatorCopied);assert.equal(calculatorNodes.get('#bill-share-fallback').hidden,false);
+// Exact receipt amounts preserve the check total and explain the selected allocation.
+Object.assign(calculatorInput,{feeMode:'amounts',people:4,drinkers:3,food:140,drinks:60,taxAmount:18.37,tipAmount:35,taxRate:'',tipRate:''});
+calculatorFields.feeMode.listeners.change();
+assert.equal(calculatorFields.taxRate.disabled,true);assert.equal(calculatorFields.taxAmount.disabled,false);
+assert.equal(calculatorNodes.get('#bill-rate-inputs').hidden,true);assert.equal(calculatorNodes.get('#bill-amount-inputs').hidden,false);
+assert.equal(calculatorNodes.get('#bill-result').hidden,true);
+calculatorNodes.get('#bill-form').listeners.submit({preventDefault(){}});
+assert.equal(calculatorNodes.get('#bill-total').textContent,'$253.37');
+assert.ok(calculatorNodes.get('#bill-fee-note').textContent.startsWith('Exact tax and tip'));
+calculatorNavigator.clipboard.writeText=async text=>{calculatorCopied=text;};
+await calculatorNodes.get('#bill-copy').onclick();
+for(const line of ['Tax: $18.37','Tip: $35.00','Person 1 (No drinks): $44.34','Person 4 (Shares drinks): $69.67'])assert.ok(calculatorCopied.includes(line));
+calculatorInput.taxAmount='';calculatorNodes.get('#bill-form').listeners.submit({preventDefault(){}});
+assert.equal(calculatorNodes.get('#bill-result').hidden,true);assert.equal(calculatorNodes.get('#bill-copy').disabled,true);
+assert.ok(calculatorNodes.get('#bill-error').textContent.includes('Complete each active field'));
+Object.assign(calculatorInput,{feeMode:'rates',taxRate:10,tipRate:20,taxAmount:'',tipAmount:''});
+calculatorFields.feeMode.listeners.change();
+assert.equal(calculatorFields.taxRate.disabled,false);assert.equal(calculatorFields.taxAmount.disabled,true);
+calculatorNodes.get('#bill-form').listeners.submit({preventDefault(){}});
+assert.equal(calculatorNodes.get('#bill-total').textContent,'$260.00');
 console.log('PASS: relevant social images, Pinterest destination, exact image sizes, native share/copy/cancel and private-input isolation.');
 
 // A new question starts without synthetic participation and remains separate from popularity.
@@ -345,3 +366,15 @@ assert.ok(walkingPage.includes('/guides/walking-etiquette-shared-spaces'));
 assert.ok(home.includes('/guides/walking-etiquette-shared-spaces'));
 assert.ok(feed.includes('/guides/walking-etiquette-shared-spaces'));
 console.log('PASS: walking guide discovery, source links, actual publication date and exact-cent copied allocations.');
+
+const receipt=calculateBill({people:4,drinkers:3,food:140,drinks:60,feeMode:'amounts',taxAmount:18.37,tipAmount:35});
+assert.equal(receipt.total,25337);assert.deepEqual(receipt.amounts,[4434,6968,6968,6967]);
+for(const people of [1,3,7,50])for(const drinkers of [0,people])for(const food of [.01,37.59,100000])for(const taxAmount of [0,.01,18.37,100000]){
+ const r=calculateBill({people,drinkers,food,drinks:drinkers?14.97:0,feeMode:'amounts',taxAmount,tipAmount:7.13});
+ assert.equal(r.amounts.reduce((a,b)=>a+b,0),r.total);assert.equal(r.tax,Math.round(taxAmount*100));assert.equal(r.tip,713);
+}
+for(const changes of [{taxAmount:-1},{tipAmount:Infinity},{taxAmount:1.001},{tipAmount:100001},{feeMode:'unknown'}])assert.throws(()=>calculateBill({people:3,drinkers:0,food:10,drinks:0,feeMode:'amounts',taxAmount:1,tipAmount:2,...changes}));
+assert.throws(()=>calculateBill({people:3,drinkers:0,food:0,drinks:0,feeMode:'amounts',taxAmount:1,tipAmount:0}),/subtotal/);
+assert.deepEqual(calculateBill({people:3,drinkers:0,food:0,drinks:0,feeMode:'amounts',taxAmount:0,tipAmount:0}).amounts,[0,0,0]);
+assert.ok(toolHtml.includes('Exact amounts (USD)')&&toolHtml.includes('Tax total from receipt (USD)'));
+console.log('PASS: exact receipt amounts, cent conservation, mode switching, blank-field rejection and private sharing.');
