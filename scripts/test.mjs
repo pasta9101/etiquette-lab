@@ -15,7 +15,7 @@ assert.deepEqual({...sqlite.prepare("SELECT country,region FROM votes WHERE poll
 const DB={prepare(sql){let args=[];const statement=sqlite.prepare(sql);return {bind(...a){args=a;return this},async run(){return statement.run(...args)},async all(){return {results:statement.all(...args)}},async first(){return statement.get(...args)||null}}}};
 const origin='https://example.test';
 const req=(path,init={})=>new Request(origin+path,init);
-const contentPaths=['/guides/walking-etiquette-shared-spaces','/poll/walking-side','/','/about','/privacy','/contact','/methodology','/terms','/poll/split-bill','/poll/read-receipt','/poll/left-lane','/category/driving','/category/dining','/category/friendship','/category/work','/category/public-spaces','/category/digital-life','/tools/split-bill','/guides','/guides/split-the-bill-fairly','/guides/set-a-clear-response-boundary','/guides/ask-before-posting-photos'];
+const contentPaths=['/guides/left-lane-at-speed-limit','/guides/walking-etiquette-shared-spaces','/poll/walking-side','/','/about','/privacy','/contact','/methodology','/terms','/poll/split-bill','/poll/read-receipt','/poll/left-lane','/category/driving','/category/dining','/category/friendship','/category/work','/category/public-spaces','/category/digital-life','/tools/split-bill','/guides','/guides/split-the-bill-fairly','/guides/set-a-clear-response-boundary','/guides/ask-before-posting-photos'];
 const links=new Set();
 for(const path of contentPaths){const r=await worker.fetch(req(path),{DB});assert.equal(r.status,200,path);const html=await r.text();assert.ok(!/[가-힣]/.test(html),path+' is English');for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Script(m[1]);for(const m of html.matchAll(/href="(\/[^"\s]*)"/g))links.add(m[1].split('#')[0]);}
 const ASSETS={async fetch(request){try{const bytes=await readFile('public'+new URL(request.url).pathname);return new Response(bytes,{headers:{'Content-Type':'image/png'}});}catch{return new Response('Not found',{status:404});}}};
@@ -256,7 +256,7 @@ assert.ok(toolHtml.includes('$45.50')&&toolHtml.includes('$71.50'));
 assert.ok(sitemap.includes('/tools/split-bill'));
 const feedResponse=await worker.fetch(req('/feed.xml'),{DB});
 assert.equal(feedResponse.status,200);assert.ok(feedResponse.headers.get('content-type').includes('application/rss+xml'));
-const feed=await feedResponse.text();assert.equal((feed.match(/<item>/g)||[]).length,15);
+const feed=await feedResponse.text();assert.equal((feed.match(/<item>/g)||[]).length,16);
 assert.ok(feed.includes('/tools/split-bill'));assert.ok(!feed.includes('Local test only'));
 let scriptAsset;const scriptResponse=await worker.fetch(req('/js/bill-splitter.js'),{ASSETS:{fetch(request){scriptAsset=request.url;return new Response('module',{headers:{'Content-Type':'application/javascript'}})}}});
 assert.equal(scriptResponse.status,200);assert.equal(scriptAsset,origin+'/js/bill-splitter.js');
@@ -378,3 +378,14 @@ assert.throws(()=>calculateBill({people:3,drinkers:0,food:0,drinks:0,feeMode:'am
 assert.deepEqual(calculateBill({people:3,drinkers:0,food:0,drinks:0,feeMode:'amounts',taxAmount:0,tipAmount:0}).amounts,[0,0,0]);
 assert.ok(toolHtml.includes('Exact amounts (USD)')&&toolHtml.includes('Tax total from receipt (USD)'));
 console.log('PASS: exact receipt amounts, cent conservation, mode switching, blank-field rejection and private sharing.');
+
+const drivingGuide=await(await worker.fetch(req('/guides/left-lane-at-speed-limit'),{DB})).text();
+assert.ok(drivingGuide.includes('Published Dec 18, 2026'));
+assert.ok(drivingGuide.includes('/images/highway-night-photo.jpg'));
+assert.ok(home.includes('/guides/left-lane-at-speed-limit'));
+assert.ok(pollHtml.includes('/guides/left-lane-at-speed-limit'));
+assert.ok(sitemap.includes('/guides/left-lane-at-speed-limit')&&feed.includes('/guides/left-lane-at-speed-limit'));
+for(const id of ['lane-use','safe-return','changed-conditions'])assert.ok(drivingGuide.includes('href="#'+id+'"')&&drivingGuide.includes('id="'+id+'"'),'Guide jump target '+id);
+assert.ok(drivingGuide.includes('https://dds.georgia.gov/section-5-continued-keep-right-except-pass'));
+assert.ok(drivingGuide.includes('Official sources checked December 18, 2026'));
+console.log('PASS: driving guide publication, source links, valid jump targets, homepage/poll discovery, sitemap and RSS.');

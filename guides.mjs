@@ -1,5 +1,38 @@
 export const guides = [
   {
+    id: 'left-lane-at-speed-limit',
+    published: 'Dec 18, 2026',
+    category: 'Driving',
+    title: 'Left-lane etiquette at the speed limit: when to move right',
+    deck: 'Separate speed limits from lane use, check the space beside you, and understand why a left exit or blocked lane changes the situation.',
+    pollIds: ['left-lane'],
+    body: `<p>You have finished passing on a multi-lane highway. You are at the posted speed limit, the right lane is clear, and a faster car approaches from behind. The useful decision is whether you can return right safely under the rules where you are driving.</p>
+<p><strong>For that situation, our editorial recommendation is to return right when it is safe and lawful, while keeping an appropriate speed.</strong> Another driver’s speed does not tell you that a lane change is safe. A poll cannot decide the traffic rules that apply to your trip.</p>
+<p><a href="#lane-use">Speed limits and lane use</a> · <a href="#safe-return">Returning right</a> · <a href="#changed-conditions">When conditions change</a></p>
+<h2 id="lane-use">Does being at the speed limit settle the lane question?</h2>
+<p>It leaves a separate question about lane use. In its <a href="https://dds.georgia.gov/section-5-continued-keep-right-except-pass">keep-right guidance</a>, Georgia DDS explains that a driver must leave the passing lane for approaching faster traffic even when the driver is already traveling at the speed limit. The manual lists exceptions for conditions including traffic, weather or hazards, traffic controls, and a necessary left exit or turn.</p>
+<p>That is a Georgia example, not a finding about every US road. Check the current manual and posted directions for the state and road you are using. A left-side toll lane, an exit lane, or temporary traffic controls can require a different decision from the simple scenario above.</p>
+<h2 id="safe-return">A deliberate return to the right lane</h2>
+<p>PennDOT’s <a href="https://www.pa.gov/agencies/dmv/driver-services/pennsylvania-drivers-manual/online-drivers-manual/everyday-driving-skills/turning-merging-and-passing">passing guidance</a> emphasizes checking mirrors and blind spots, signaling before changing lanes, and allowing clearance from the vehicle just passed before returning. A car behind you does not replace any of those checks.</p>
+<ol><li><strong>Look for the actual space.</strong> Check the lane you intend to enter and the vehicle you have passed, rather than focusing only on the approaching car.</li>
+<li><strong>Communicate the move.</strong> Signal and check mirrors and blind spots before changing lanes.</li>
+<li><strong>Use a safe opening.</strong> If the lane is occupied or a hazard prevents the move, wait for a safe, lawful opportunity. Do not force another vehicle to make room.</li></ol>
+<p>This is a reading checklist for the situation described, not a substitute for driver training. Review it while parked; keep your attention on the road while driving.</p>
+<h2 id="changed-conditions">What changes the decision?</h2>
+<div class="table-scroll"><table><thead><tr><th>Situation</th><th>What to check</th></tr></thead><tbody>
+<tr><td>The pass is complete and the right lane is clear</td><td>The applicable lane-use rule, safe clearance, and a controlled return right.</td></tr>
+<tr><td>A vehicle occupies the right lane</td><td>The next safe opening. An impatient driver does not create one.</td></tr>
+<tr><td>A left exit or traffic-control sign requires this lane</td><td>The posted route and current local instructions. Georgia’s manual specifically lists necessary left exits among its exceptions.</td></tr>
+<tr><td>Rain, poor visibility, an obstruction, or heavy traffic</td><td>What speed and lane are appropriate for the conditions. The original clear-road scenario may no longer fit.</td></tr>
+</tbody></table></div>
+<h2>Does moving over mean matching the faster car’s speed?</h2>
+<p>No. PennDOT’s <a href="https://www.pa.gov/agencies/dmv/driver-services/pennsylvania-drivers-manual/online-drivers-manual/everyday-driving-skills/managing-speed">speed guidance</a> says that traffic flow should stay within the posted limit, and that poor conditions can require a lower speed. Choosing a suitable lane does not remove those speed considerations.</p>
+<p>Our editorial suggestion is to treat the next safe action as a driving task, rather than an argument with the person behind you. Make a predictable move when space and local rules allow it. Do not use your vehicle to punish another driver or assume you can judge their intentions.</p>
+<h2>Revisit the question while parked</h2>
+<p>On Etiquettea’s <a href="/poll/left-lane">left-lane question</a>, choose the response that best reflects the stated situation. The saved results show voluntary opinions. They do not establish a legal rule, a representative public consensus, or permission to speed.</p>
+<p class="muted">Official sources checked December 18, 2026. Georgia DDS supports the state-specific lane-use example and exceptions; PennDOT supports the passing and speed guidance. The framing, checklist and suggested approach are Etiquettea’s editorial synthesis.</p>`
+  },
+  {
     id: 'walking-etiquette-shared-spaces',
     published: 'Dec 16, 2026',
     category: 'Public spaces',

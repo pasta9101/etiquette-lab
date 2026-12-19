@@ -20,7 +20,7 @@ try{
  await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
  const page=await context.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
- for(const path of ['/','/poll/walking-side','/guides/walking-etiquette-shared-spaces','/guides/split-the-bill-fairly','/tools/split-bill']){
+ for(const path of ['/','/poll/left-lane','/guides/left-lane-at-speed-limit','/poll/walking-side','/guides/walking-etiquette-shared-spaces','/guides/split-the-bill-fairly','/tools/split-bill']){
   await page.goto('http://127.0.0.1:4173'+path);await page.waitForLoadState('networkidle');
   const box=await page.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth}));
   assert.ok(box.scroll<=box.viewport,'No horizontal overflow: '+path);
@@ -31,6 +31,14 @@ try{
    console.log('Submit bounds',JSON.stringify(rect));
    await page.locator('#choices').getByText(path==='/'?'Move right when it is safe':'On the right',{exact:true}).click();
    assert.ok(await submit.isEnabled(),'Selection enables Submit; no vote is submitted');
+  }
+  if(path==='/guides/left-lane-at-speed-limit'){
+   await page.getByRole('link',{name:'When conditions change',exact:true}).click();
+   assert.equal(new URL(page.url()).hash,'#changed-conditions');
+   assert.ok(await page.locator('#changed-conditions').isVisible());
+   await page.getByRole('link',{name:'left-lane question',exact:true}).click();
+   assert.equal(new URL(page.url()).pathname,'/poll/left-lane');
+   assert.equal(await page.locator('#choices input[type=radio]').count(),4);
   }
   if(path==='/tools/split-bill'){
    const cta=await page.locator('.tool-poll-link a.primary').evaluate(el=>{const s=getComputedStyle(el);return {color:s.color,background:s.backgroundImage,backgroundColor:s.backgroundColor};});
