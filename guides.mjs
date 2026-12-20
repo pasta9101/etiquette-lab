@@ -1,6 +1,8 @@
 export const guides = [
   {
     id: 'left-lane-at-speed-limit',
+    updated: 'Dec 19, 2026',
+    takeaway: 'After passing, look for a safe, lawful return right. Keep an appropriate speed and check the rules and signs for the road you are using.',
     published: 'Dec 18, 2026',
     category: 'Driving',
     title: 'Left-lane etiquette at the speed limit: when to move right',
@@ -34,6 +36,8 @@ export const guides = [
   },
   {
     id: 'walking-etiquette-shared-spaces',
+    updated: 'Dec 19, 2026',
+    takeaway: 'Follow posted directions, keep a predictable path, and make room where it is safe. In a narrow gap, waiting can be more useful than insisting on a preferred side.',
     published: 'Dec 16, 2026',
     category: 'Public spaces',
     title: 'Walking etiquette: sharing sidewalks, hallways, and subway stations',
@@ -69,7 +73,8 @@ export const guides = [
   },
   {
     id: 'split-the-bill-fairly',
-    updated: 'Dec 17, 2026',
+    takeaway: 'Before ordering, agree who shares the food and drinks and how to allocate tax and tip. At payment, check the receipt and assign every cent.',
+    updated: 'Dec 19, 2026',
     category: 'Dining',
     title: 'How to split a dinner bill fairly when friends order differently',
     deck: 'Three ways to split a group bill, a worked example, and words for raising the question without making it personal.',
@@ -104,6 +109,8 @@ export const guides = [
   },
   {
     id: 'set-a-clear-response-boundary',
+    updated: 'Dec 19, 2026',
+    takeaway: 'State the action you need, a specific deadline, and what you will do if no answer arrives. Keep the current planning question separate from a recurring relationship concern.',
     category: 'Work & friendship',
     title: 'How to set a response boundary without starting a fight',
     deck: 'Separate urgency, timing, and personal meaning when an unanswered message starts to feel like a disagreement.',
@@ -134,6 +141,8 @@ export const guides = [
   },
   {
     id: 'ask-before-posting-photos',
+    updated: 'Dec 19, 2026',
+    takeaway: 'Show the picture and name its intended audience before sharing it. Ask separately about tags and location, and give people an easy way to decline.',
     category: 'Digital life',
     title: 'Group photo etiquette: ask before posting or tagging friends',
     deck: 'A practical guide to the audience, tags, location, and removal requests behind a simple “Can I share this?”',

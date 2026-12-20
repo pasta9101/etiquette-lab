@@ -389,3 +389,38 @@ for(const id of ['lane-use','safe-return','changed-conditions'])assert.ok(drivin
 assert.ok(drivingGuide.includes('https://dds.georgia.gov/section-5-continued-keep-right-except-pass'));
 assert.ok(drivingGuide.includes('Official sources checked December 18, 2026'));
 console.log('PASS: driving guide publication, source links, valid jump targets, homepage/poll discovery, sitemap and RSS.');
+
+// Guides can be shared before voting; shared payloads contain public metadata only.
+const {guides:sharingGuides}=await import('../guides.mjs');
+for(const g of sharingGuides){
+ const html=await(await worker.fetch(req('/guides/'+g.id),{DB})).text();
+ assert.ok(html.includes('A practical first step')&&html.includes(g.takeaway));
+ assert.ok(html.includes('Updated Dec 19, 2026'));
+ assert.ok(html.includes('data-guide-url="https://etiquettea.com/guides/'+g.id+'"'));
+ assert.ok(html.includes('/js/guide-sharing.js?v=20261219-1'));
+ const whatsapp=html.match(/href="(https:\/\/wa.me\/\?text=[^"]+)"/)[1].replaceAll('&amp;','&');
+ assert.equal(new URL(whatsapp).searchParams.get('text'),g.title+'\nhttps://etiquettea.com/guides/'+g.id);
+}
+const guideNodes=new Map();
+for(const key of ['[data-share-guide]','[data-copy-guide]','[data-share-status]','[data-share-fallback]'])guideNodes.set(key,fakeElement());
+const publicGuideUrl='https://etiquettea.com/guides/split-the-bill-fairly';
+const guidePanel={getAttribute:key=>({'data-guide-url':publicGuideUrl,'data-guide-title':'How to split a dinner bill fairly'}[key]),querySelector:key=>guideNodes.get(key)};
+const guideClipboard=[];let guidePayload;
+const guideNavigator={clipboard:{writeText:async text=>{guideClipboard.push(text);}}};
+const guideScript=await readFile('public/js/guide-sharing.js','utf8');
+new Script(guideScript).runInNewContext({document:{querySelector:()=>guidePanel,cookie:'ml_voter=PRIVATE_COOKIE'},navigator:guideNavigator,location:{href:publicGuideUrl+'?other=PRIVATE_EXPLANATION&country=PRIVATE_LOCATION#private'}});
+await guideNodes.get('[data-copy-guide]').onclick();assert.equal(guideClipboard.at(-1),publicGuideUrl);
+assert.equal(guideNodes.get('[data-share-status]').textContent,'Guide link copied.');
+await guideNodes.get('[data-share-guide]').onclick();assert.equal(guideClipboard.at(-1),publicGuideUrl,'Unsupported native share copies the clean link');
+guideNavigator.share=async data=>{guidePayload=data;};
+await guideNodes.get('[data-share-guide]').onclick();assert.equal(guidePayload.url,publicGuideUrl);
+assert.deepEqual(Object.keys(guidePayload).sort(),['title','url']);assert.ok(!JSON.stringify(guidePayload).includes('PRIVATE_'));
+guideNavigator.share=async()=>{const error=Error('Cancel');error.name='AbortError';throw error;};
+await guideNodes.get('[data-share-guide]').onclick();
+assert.equal(guideNodes.get('[data-share-fallback]').hidden,true);assert.equal(guideNodes.get('[data-share-status]').textContent,'');assert.equal(guideNodes.get('[data-share-guide]').disabled,false);
+guideNavigator.share=async()=>{throw Error('Blocked');};
+await guideNodes.get('[data-share-guide]').onclick();assert.equal(guideNodes.get('[data-share-fallback]').value,publicGuideUrl);assert.equal(guideNodes.get('[data-share-fallback]').hidden,false);
+delete guideNavigator.share;delete guideNavigator.clipboard;
+await guideNodes.get('[data-copy-guide]').onclick();assert.equal(guideNodes.get('[data-share-fallback]').value,publicGuideUrl);assert.equal(guideNodes.get('[data-share-fallback]').hidden,false);
+assert.equal((await worker.fetch(req('/js/guide-sharing.js?v=20261219-1'),{ASSETS})).status,200);
+console.log('PASS: five guide summaries, clean public links, WhatsApp drafts, native share/copy/cancel and manual fallback.');

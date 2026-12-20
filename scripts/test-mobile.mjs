@@ -18,10 +18,14 @@ try{
  browser=await chromium.launch(launch);
  const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
  await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+ await context.addInitScript(()=>{
+  Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.testGuideLink=text;}}});
+  Object.defineProperty(navigator,'share',{configurable:true,value:undefined});
+ });
  const page=await context.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
- for(const path of ['/','/poll/left-lane','/guides/left-lane-at-speed-limit','/poll/walking-side','/guides/walking-etiquette-shared-spaces','/guides/split-the-bill-fairly','/tools/split-bill']){
-  await page.goto('http://127.0.0.1:4173'+path);await page.waitForLoadState('networkidle');
+ for(const path of ['/','/poll/left-lane','/guides/left-lane-at-speed-limit','/poll/walking-side','/guides/walking-etiquette-shared-spaces','/guides/split-the-bill-fairly','/guides/set-a-clear-response-boundary','/guides/ask-before-posting-photos','/tools/split-bill']){
+  await page.goto('http://127.0.0.1:4173'+path+(path.startsWith('/guides/')?'?other=PRIVATE_EXPLANATION&country=PRIVATE_LOCATION#private':''));await page.waitForLoadState('networkidle');
   const box=await page.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth}));
   assert.ok(box.scroll<=box.viewport,'No horizontal overflow: '+path);
   console.log(path,JSON.stringify(box));
@@ -31,6 +35,17 @@ try{
    console.log('Submit bounds',JSON.stringify(rect));
    await page.locator('#choices').getByText(path==='/'?'Move right when it is safe':'On the right',{exact:true}).click();
    assert.ok(await submit.isEnabled(),'Selection enables Submit; no vote is submitted');
+  }
+  if(path.startsWith('/guides/')){
+   assert.ok(await page.getByText('A practical first step',{exact:true}).isVisible());
+   const expected='https://etiquettea.com'+path;
+   await page.getByRole('button',{name:'Copy guide link',exact:true}).click();
+   assert.equal(await page.evaluate(()=>window.testGuideLink),expected,'Copy excludes incoming query and fragment');
+   assert.equal(await page.locator('[data-share-status]').innerText(),'Guide link copied.');
+   for(const locator of [page.getByRole('button',{name:'Share guide',exact:true}),page.getByRole('button',{name:'Copy guide link',exact:true}),page.getByRole('link',{name:'WhatsApp',exact:true})])assert.ok((await locator.boundingBox()).height>=44,'Guide action touch target');
+   const whatsapp=await page.getByRole('link',{name:'WhatsApp',exact:true}).getAttribute('href');
+   assert.ok(new URL(whatsapp).searchParams.get('text').endsWith(expected));assert.ok(!whatsapp.includes('PRIVATE_'));
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390,'Sharing actions fit');
   }
   if(path==='/guides/left-lane-at-speed-limit'){
    await page.getByRole('link',{name:'When conditions change',exact:true}).click();
