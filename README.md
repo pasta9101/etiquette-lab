@@ -50,4 +50,4 @@ Run the main checks with `node scripts/build.mjs`, `node scripts/test.mjs`, and 
 
 ## Reader guide sharing
 
-All five guides include a short practical first step, native Share guide, Copy guide link and a WhatsApp draft link. Sharing uses only each guide’s public title/canonical .com URL, never incoming query strings, fragments, cookies, votes, location, Other explanations or comments. Native cancellation is silent; denied/unavailable clipboard access exposes a read-only manual-copy field. These controls do not post automatically or establish any traffic/conversion result.
+All five guides include a short practical first step, native Share guide, Copy guide link and a WhatsApp draft link. Sharing uses only each guide’s public title/canonical .com URL, never incoming query strings, fragments, cookies, votes, location, Other explanations or comments. Native cancellation is silent; every copy attempt exposes a read-only manual-copy field, including when the clipboard API resolves. These controls do not post automatically or establish any traffic/conversion result.

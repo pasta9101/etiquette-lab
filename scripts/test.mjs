@@ -397,7 +397,7 @@ for(const g of sharingGuides){
  assert.ok(html.includes('A practical first step')&&html.includes(g.takeaway));
  assert.ok(html.includes('Updated Dec 19, 2026'));
  assert.ok(html.includes('data-guide-url="https://etiquettea.com/guides/'+g.id+'"'));
- assert.ok(html.includes('/js/guide-sharing.js?v=20261219-1'));
+ assert.ok(html.includes('/js/guide-sharing.js?v=20261219-2'));
  const whatsapp=html.match(/href="(https:\/\/wa.me\/\?text=[^"]+)"/)[1].replaceAll('&amp;','&');
  assert.equal(new URL(whatsapp).searchParams.get('text'),g.title+'\nhttps://etiquettea.com/guides/'+g.id);
 }
@@ -410,7 +410,8 @@ const guideNavigator={clipboard:{writeText:async text=>{guideClipboard.push(text
 const guideScript=await readFile('public/js/guide-sharing.js','utf8');
 new Script(guideScript).runInNewContext({document:{querySelector:()=>guidePanel,cookie:'ml_voter=PRIVATE_COOKIE'},navigator:guideNavigator,location:{href:publicGuideUrl+'?other=PRIVATE_EXPLANATION&country=PRIVATE_LOCATION#private'}});
 await guideNodes.get('[data-copy-guide]').onclick();assert.equal(guideClipboard.at(-1),publicGuideUrl);
-assert.equal(guideNodes.get('[data-share-status]').textContent,'Guide link copied.');
+assert.equal(guideNodes.get('[data-share-status]').textContent,'Guide link ready below.');
+assert.equal(guideNodes.get('[data-share-fallback]').hidden,false);assert.equal(guideNodes.get('[data-share-fallback]').value,publicGuideUrl);
 await guideNodes.get('[data-share-guide]').onclick();assert.equal(guideClipboard.at(-1),publicGuideUrl,'Unsupported native share copies the clean link');
 guideNavigator.share=async data=>{guidePayload=data;};
 await guideNodes.get('[data-share-guide]').onclick();assert.equal(guidePayload.url,publicGuideUrl);
@@ -422,5 +423,5 @@ guideNavigator.share=async()=>{throw Error('Blocked');};
 await guideNodes.get('[data-share-guide]').onclick();assert.equal(guideNodes.get('[data-share-fallback]').value,publicGuideUrl);assert.equal(guideNodes.get('[data-share-fallback]').hidden,false);
 delete guideNavigator.share;delete guideNavigator.clipboard;
 await guideNodes.get('[data-copy-guide]').onclick();assert.equal(guideNodes.get('[data-share-fallback]').value,publicGuideUrl);assert.equal(guideNodes.get('[data-share-fallback]').hidden,false);
-assert.equal((await worker.fetch(req('/js/guide-sharing.js?v=20261219-1'),{ASSETS})).status,200);
+assert.equal((await worker.fetch(req('/js/guide-sharing.js?v=20261219-2'),{ASSETS})).status,200);
 console.log('PASS: five guide summaries, clean public links, WhatsApp drafts, native share/copy/cancel and manual fallback.');

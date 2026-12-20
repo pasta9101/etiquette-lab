@@ -41,7 +41,9 @@ try{
    const expected='https://etiquettea.com'+path;
    await page.getByRole('button',{name:'Copy guide link',exact:true}).click();
    assert.equal(await page.evaluate(()=>window.testGuideLink),expected,'Copy excludes incoming query and fragment');
-   assert.equal(await page.locator('[data-share-status]').innerText(),'Guide link copied.');
+   assert.equal(await page.locator('[data-share-status]').innerText(),'Guide link ready below.');
+   assert.equal(await page.getByRole('textbox',{name:'Guide link to copy',exact:true}).inputValue(),expected);
+   assert.ok(await page.getByRole('textbox',{name:'Guide link to copy',exact:true}).isVisible());
    for(const locator of [page.getByRole('button',{name:'Share guide',exact:true}),page.getByRole('button',{name:'Copy guide link',exact:true}),page.getByRole('link',{name:'WhatsApp',exact:true})])assert.ok((await locator.boundingBox()).height>=44,'Guide action touch target');
    const whatsapp=await page.getByRole('link',{name:'WhatsApp',exact:true}).getAttribute('href');
    assert.ok(new URL(whatsapp).searchParams.get('text').endsWith(expected));assert.ok(!whatsapp.includes('PRIVATE_'));

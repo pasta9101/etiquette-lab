@@ -9,7 +9,7 @@ if(panel){
  function manual(){fallback.value=url;fallback.hidden=false;status.textContent='Select and copy the guide link below.';}
  async function copyLink(){
   reset();
-  try{await navigator.clipboard.writeText(url);status.textContent='Guide link copied.';}
+  try{await navigator.clipboard.writeText(url);fallback.value=url;fallback.hidden=false;status.textContent='Guide link ready below.';}
   catch{manual();}
  }
  copy.onclick=copyLink;
