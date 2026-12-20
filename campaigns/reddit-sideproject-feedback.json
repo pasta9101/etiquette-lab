@@ -1,0 +1,13 @@
+{
+  "platform": "Reddit",
+  "community": "r/SideProject",
+  "status": "published_feed_verified",
+  "account": "u/ThenSquash5059",
+  "published_at": "2026-12-20T14:51:31-05:00",
+  "title": "I made a vote-first site for everyday etiquette disagreements. Is the flow clear?",
+  "public_post": "https://www.reddit.com/r/SideProject/comments/1ypne54/i_made_a_votefirst_site_for_everyday_etiquette/",
+  "destination": "https://etiquettea.com/?utm_source=reddit&utm_medium=community&utm_campaign=sideproject_feedback",
+  "body": "I built Etiquettea, a small site about everyday social disagreements. You see one short question, choose an answer, and then see the saved responses. No account is needed to vote.\n\nThe homepage currently asks: you are at the speed limit in the left lane, your pass is finished, and the right lane is clear. Do you move over? There is also a question about which side people walk on in shared spaces. These are opinion polls, not legal advice or representative surveys.\n\nI would appreciate feedback on the actual flow: is it clear that you need to submit your answer before seeing results? Is choosing an answer comfortable on your phone? What would make you want to answer another question?\n\nIt is early and response counts are small. Repeat-vote limits are browser-cookie based, so they do not verify one person per vote. Development and editorial wording are AI-assisted. I run the site and hope to support it through advertising eventually; voting is free.\n\nTry the homepage: https://etiquettea.com/?utm_source=reddit&utm_medium=community&utm_campaign=sideproject_feedback\n\nPlease avoid sharing identifying information in the optional public discussion.",
+  "rules_checked": "2026-12-20",
+  "measurement": "Publication verified in the community feed; genuine audience, clicks and revenue not established."
+}

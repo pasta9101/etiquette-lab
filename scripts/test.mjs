@@ -254,9 +254,14 @@ assert.ok(toolHtml.includes('type="module" src="/js/bill-splitter.js?v=20261217-
 assert.ok(toolHtml.includes('Calculations stay in your browser.'));
 assert.ok(toolHtml.includes('$45.50')&&toolHtml.includes('$71.50'));
 assert.ok(sitemap.includes('/tools/split-bill'));
+// Guide URLs remain available, while poll discovery stays focused on voting.
+for(const path of contentPaths.filter(p=>!p.startsWith('/guides'))){
+ const publicPage=await(await worker.fetch(req(path),{DB})).text();
+ assert.ok(!/href=["']\/guides(?:[\/'"])/.test(publicPage),'No guide discovery links on '+path);
+}
 const feedResponse=await worker.fetch(req('/feed.xml'),{DB});
 assert.equal(feedResponse.status,200);assert.ok(feedResponse.headers.get('content-type').includes('application/rss+xml'));
-const feed=await feedResponse.text();assert.equal((feed.match(/<item>/g)||[]).length,16);
+const feed=await feedResponse.text();assert.equal((feed.match(/<item>/g)||[]).length,11);
 assert.ok(feed.includes('/tools/split-bill'));assert.ok(!feed.includes('Local test only'));
 let scriptAsset;const scriptResponse=await worker.fetch(req('/js/bill-splitter.js'),{ASSETS:{fetch(request){scriptAsset=request.url;return new Response('module',{headers:{'Content-Type':'application/javascript'}})}}});
 assert.equal(scriptResponse.status,200);assert.equal(scriptAsset,origin+'/js/bill-splitter.js');
@@ -362,10 +367,10 @@ assert.ok(walkingGuideHtml.includes('Published Dec 16, 2026'));
 assert.ok(!walkingGuideHtml.includes('Published Dec 14, 2026'));
 assert.ok(walkingGuideHtml.includes('/images/walking-side-social.png'));
 assert.ok(walkingGuideHtml.includes('https://www.wmata.com/help/help-topics/trip-tools/being-nice-on-metro.html'));
-assert.ok(walkingPage.includes('/guides/walking-etiquette-shared-spaces'));
-assert.ok(home.includes('/guides/walking-etiquette-shared-spaces'));
-assert.ok(feed.includes('/guides/walking-etiquette-shared-spaces'));
-console.log('PASS: walking guide discovery, source links, actual publication date and exact-cent copied allocations.');
+assert.ok(!walkingPage.includes('href="/guides/'),'Poll discovery has no guide links');
+assert.ok(!home.includes('href="/guides/'),'Poll discovery has no guide links');
+assert.ok(!feed.includes('/guides/'),'RSS promotes questions and tools');
+console.log('PASS: preserved walking guide, source links, actual publication date and exact-cent copied allocations.');
 
 const receipt=calculateBill({people:4,drinkers:3,food:140,drinks:60,feeMode:'amounts',taxAmount:18.37,tipAmount:35});
 assert.equal(receipt.total,25337);assert.deepEqual(receipt.amounts,[4434,6968,6968,6967]);
@@ -382,13 +387,13 @@ console.log('PASS: exact receipt amounts, cent conservation, mode switching, bla
 const drivingGuide=await(await worker.fetch(req('/guides/left-lane-at-speed-limit'),{DB})).text();
 assert.ok(drivingGuide.includes('Published Dec 18, 2026'));
 assert.ok(drivingGuide.includes('/images/highway-night-photo.jpg'));
-assert.ok(home.includes('/guides/left-lane-at-speed-limit'));
-assert.ok(pollHtml.includes('/guides/left-lane-at-speed-limit'));
-assert.ok(sitemap.includes('/guides/left-lane-at-speed-limit')&&feed.includes('/guides/left-lane-at-speed-limit'));
+assert.ok(!home.includes('href="/guides/'),'Poll discovery has no guide links');
+assert.ok(!pollHtml.includes('href="/guides/'),'Poll discovery has no guide links');
+assert.ok(sitemap.includes('/guides/left-lane-at-speed-limit')&&!feed.includes('/guides/left-lane-at-speed-limit'));
 for(const id of ['lane-use','safe-return','changed-conditions'])assert.ok(drivingGuide.includes('href="#'+id+'"')&&drivingGuide.includes('id="'+id+'"'),'Guide jump target '+id);
 assert.ok(drivingGuide.includes('https://dds.georgia.gov/section-5-continued-keep-right-except-pass'));
 assert.ok(drivingGuide.includes('Official sources checked December 18, 2026'));
-console.log('PASS: driving guide publication, source links, valid jump targets, homepage/poll discovery, sitemap and RSS.');
+console.log('PASS: driving guide publication, source links, valid jump targets, preserved guide URLs, poll-first discovery and sitemap.');
 
 // Guides can be shared before voting; shared payloads contain public metadata only.
 const {guides:sharingGuides}=await import('../guides.mjs');
