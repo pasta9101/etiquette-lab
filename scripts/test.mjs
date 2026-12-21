@@ -445,3 +445,49 @@ delete guideNavigator.share;delete guideNavigator.clipboard;
 await guideNodes.get('[data-copy-guide]').onclick();assert.equal(guideNodes.get('[data-share-fallback]').value,publicGuideUrl);assert.equal(guideNodes.get('[data-share-fallback]').hidden,false);
 assert.equal((await worker.fetch(req('/js/guide-sharing.js?v=20261219-2'),{ASSETS})).status,200);
 console.log('PASS: five guide summaries, clean public links, WhatsApp drafts, native share/copy/cancel and manual fallback.');
+
+// Public poll summaries use real aggregate HTML without a vote, cookie, or JavaScript.
+sqlite.exec('SAVEPOINT public_summary');
+try{
+ sqlite.exec("DELETE FROM votes WHERE poll='left-lane'; DELETE FROM votes_v2 WHERE poll='left-lane'");
+ const emptySummary=await(await worker.fetch(req('/poll/left-lane'),{DB})).text();
+ assert.ok(emptySummary.includes('No responses yet.'));
+ assert.ok(!emptySummary.match(/<details id="public-results"[\s\S]*?<\/details>/)[0].includes('%'));
+ sqlite.prepare('INSERT INTO votes(poll,voter,choice) VALUES (?,?,?)').run('left-lane','summary-legacy',1);
+ sqlite.prepare('INSERT INTO votes_v2(poll,voter,choice,country,other_text) VALUES (?,?,?,?,?)').run('left-lane','summary-legacy',2,'US','PRIVATE_SUMMARY_EXPLANATION');
+ sqlite.prepare('INSERT INTO votes_v2(poll,voter,choice) VALUES (?,?,?)').run('left-lane','summary-second',0);
+ sqlite.prepare('INSERT INTO votes_v2(poll,voter,choice) VALUES (?,?,?)').run('left-lane','summary-third',2);
+ const response=await worker.fetch(req('/poll/left-lane'),{DB});
+ assert.equal(response.status,200);assert.equal(response.headers.get('set-cookie'),null);
+ const html=await response.text();
+ const publicDetails=html.match(/<details id="public-results"[\s\S]*?<\/details>/)[0];
+ assert.ok(publicDetails.startsWith('<details id="public-results" class="public-results">'),'Optional breakdown is collapsed and accessible to everyone');
+ assert.ok(publicDetails.includes('3 responses'));
+ assert.ok(publicDetails.includes('Move right when it is safe</span>: <strong>33%</strong> (1 vote)'));
+ assert.ok(publicDetails.includes('It depends on signs and conditions</span>: <strong>67%</strong> (2 votes)'));
+ assert.ok(publicDetails.includes('Stay: I am at the speed limit</span>: <strong>0%</strong> (0 votes)'));
+ assert.ok(!html.includes('PRIVATE_SUMMARY_EXPLANATION')&&!html.includes('summary-legacy'),'No private explanation or voter identifier in public HTML');
+ assert.ok(html.includes('id="after-vote" hidden'),'Default interactive results remain vote-first');
+ assert.ok(html.indexOf('id="vote-form"')<html.indexOf('id="poll-summary-title"'),'Summary follows the voting form');
+ assert.ok(html.includes('rel="canonical" href="'+origin+'/poll/left-lane"'),'Test origin is retained in the canonical URL');
+ const botHtml=await(await worker.fetch(req('/poll/left-lane',{headers:{'User-Agent':'Googlebot'}}),{DB})).text();
+ assert.equal(botHtml,html,'Readers and crawlers receive the same content');
+ const apiTotals=await(await worker.fetch(req('/api/polls/left-lane'),{DB})).json();
+ assert.deepEqual(apiTotals.counts,[1,0,2,0]);assert.equal(apiTotals.total,3,'Legacy and current votes are deduplicated consistently');
+ for(const env of [{},{DB:{prepare(){throw Error('Database unavailable');}}}]){
+  const fallback=await worker.fetch(req('/poll/left-lane'),env);assert.equal(fallback.status,200);
+  const fallbackHtml=await fallback.text();assert.ok(fallbackHtml.includes('Current responses are temporarily unavailable.'));
+  assert.ok(!fallbackHtml.match(/<details id="public-results"[\s\S]*?<\/details>/)[0].includes('%'),'An outage is not represented as zero votes');
+ }
+ assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM votes_v2 WHERE poll='left-lane'").get().n,3,'Rendering never adds votes');
+}finally{sqlite.exec('ROLLBACK TO public_summary; RELEASE public_summary');}
+const {polls:summaryPolls}=await import('../content-en.mjs');
+for(const p of summaryPolls){
+ const html=await(await worker.fetch(req('/poll/'+p.id),{DB})).text();
+ assert.ok(html.includes('id="poll-summary-title"')&&html.includes('id="public-results"'),p.id+' has readable summary and aggregate results');
+ assert.ok(sitemap.includes('/poll/'+p.id),p.id+' is in the sitemap');
+ assert.ok(html.includes('rel="canonical" href="'+origin+'/poll/'+p.id+'"'),p.id+' has a dedicated canonical URL');
+}
+console.log('PASS: server-rendered poll summaries, real percentages, legacy deduplication, empty/outage states, private-data isolation and identical crawler/reader content.');
+
+

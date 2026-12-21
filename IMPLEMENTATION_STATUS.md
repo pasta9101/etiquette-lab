@@ -40,3 +40,13 @@ December 17: Added exact receipt tax/tip entry, stale-result clearing, accessibl
 December 18: Added a source-linked driving guide for the featured left-lane question, with state-specific scope, safe-return checklist, working jump links and question navigation. It is linked from the homepage and related poll, and included in sitemap/RSS. This does not establish indexing, ranking or traffic growth. Current social/analytics/AdSense access remains signed out.
 
 December 19: Added practical first-step summaries and clean-link sharing to all five guides. Native share, copy, WhatsApp drafts, cancellation and manual fallback are tested. Current cloud sessions remain signed out; no external promotion or authenticated performance result was obtained.
+
+## December 20: readable poll summaries and response snapshots
+
+All ten dedicated /poll/ URLs now render a short editorial summary below the voting form and a collapsed, optional Current response breakdown. Counts and rounded percentages come from the same deduplicated legacy/current vote query as the voting API and are in the initial HTML. Readers and crawlers receive identical content; no vote or JavaScript is required to expand the public breakdown. The default interactive chart and discussion still unlock after a saved vote. The homepage links directly to the featured question summary. Existing guide discovery remains removed.
+
+The left-lane summary cites Georgia DDS and explicitly distinguishes state-specific lane rules, safe speed and safe lane changes. A missing database displays unavailable; an empty poll displays no responses. Neither state fabricates percentages. The snapshot is labeled as of page load and instructs readers to reload for fresh totals. Private explanations, location selections and voter identifiers are excluded.
+
+Validation: shared Worker build, all isolated SQL/client/calculator tests, new real-aggregate/legacy-deduplication/zero/outage/privacy/crawler-parity checks, syntax checks and Cloudflare Pages build passed on Node 24. Browser module dependencies for the optional local Chromium test are unavailable in this Windows workspace, so that suite was not rerun; the already-published mobile answerChanged behavior is unchanged.
+
+Live read before this publication: left-lane counts [2,0,0,0], total 2. Both saved responses chose Move right when it is safe; It depends had 0. These are browser-controlled voluntary responses, not a representative sample. No production vote, comment, like or external reply was submitted. Deployment outcome is verified separately after the source commit.
