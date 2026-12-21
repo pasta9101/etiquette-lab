@@ -61,5 +61,4 @@ Other now reveals its optional private explanation on a narrow screen, states th
 
 Validation: shared build, isolated SQL/client/calculator/SEO tests, full-catalog link-cycle regression, Other navigation and success-only mobile result-scroll tests, and Pages build passed. The optional automated Chromium dependency is unavailable. A native Chrome attempt to reach the loopback preview timed out, so no claim is made that a local mobile browser run completed. No production test vote, comment, like or social post was added. Source deployment and a read-only live selection check follow the feature commit.
 
-
-
+Live verification of fe78ef2b8c64b1ef9d407b87dbae552c043838b7: Cloudflare Pages and Workers Builds both succeeded. In native Chrome responsive mode at 390 x 664, selecting Other revealed the optional private field and Continue to Submit vote link. That link brought the enabled Submit vote button and explicit save instruction into view; results remained locked. Submit was not clicked in production. Device emulation and DevTools were restored and the temporary test tab was closed. The result-scroll and complete-catalog card behavior passed the isolated emitted-client and route tests; no full saved-vote browser test is claimed. The local preview process was stopped.
