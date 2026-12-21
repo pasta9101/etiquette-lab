@@ -44,6 +44,17 @@ if(typeof document!=='undefined'){
    document.querySelector('#bill-'+key+'-amount').textContent=groupText(group);
    document.querySelector('#bill-'+key+'-count').textContent=group?group.count+' '+(group.count===1?'person':'people')+' · each':'';
   }
+  const comparison=document.querySelector('#bill-even');
+  comparison.hidden=!data.drinkCents||!data.withoutDrinks;
+  comparison.textContent='';
+  if(!comparison.hidden){
+   const base=Math.floor(data.total/data.people),extra=data.total%data.people;
+   const n=data.withoutDrinks.count;
+   const delta=base*n+Math.min(n,extra)-data.amounts.slice(0,n).reduce((sum,c)=>sum+c,0);
+   const split=extra?extra+' × '+money(base+1)+' and '+(data.people-extra)+' × '+money(base):money(base)+' each';
+   const who=n===1?'The person who skipped drinks':'The '+n+' people who skipped drinks';
+   comparison.textContent='Even split: '+split+'. '+who+' would pay '+(delta===0?'the same amount':money(Math.abs(delta))+(delta>0?' more':' less'))+(n>1?' as a group':'')+'.';
+  }
   data.amounts.forEach((amount,i)=>{
    const row=document.createElement('tr');const name=document.createElement('td');name.textContent='Person '+(i+1);
    const type=document.createElement('td');type.textContent=i<data.people-data.drinkers?'No drinks':'Shares drinks';

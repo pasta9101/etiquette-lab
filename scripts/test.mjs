@@ -275,7 +275,7 @@ for(const people of [1,2,3,7,50])for(const drinkers of [0,people])for(const food
 }
 for(const changes of [{people:0},{people:51},{people:2.5},{drinkers:5},{drinkers:-1},{food:-1},{food:NaN},{drinks:Infinity},{taxRate:101},{tipRate:-1},{drinkers:0,drinks:1}])assert.throws(()=>calculateBill({people:4,drinkers:3,food:140,drinks:60,taxRate:10,tipRate:20,...changes}));
 const toolHtml=await(await worker.fetch(req('/tools/split-bill'),{DB})).text();
-assert.ok(toolHtml.includes('type="module" src="/js/bill-splitter.js?v=20261217-1"'));
+assert.ok(toolHtml.includes('type="module" src="/js/bill-splitter.js?v=20261221-1"'));
 assert.ok(toolHtml.includes('Calculations stay in your browser.'));
 assert.ok(toolHtml.includes('$45.50')&&toolHtml.includes('$71.50'));
 assert.ok(sitemap.includes('/tools/split-bill'));

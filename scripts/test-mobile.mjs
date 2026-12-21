@@ -74,6 +74,7 @@ try{
    for(const [label,value] of [['Tax total from receipt (USD)','18.37'],['Tip total (USD)','35']])await page.getByRole('spinbutton',{name:label,exact:true}).fill(value);
    await page.getByRole('button',{name:'Calculate split',exact:true}).click();
    assert.equal(await page.locator('#bill-total').innerText(),'$253.37');
+   assert.match(await page.locator('#bill-even').innerText(),/1 × \$63\.35 and 3 × \$63\.34.*\$19\.01 more/);
    await page.getByText('Per-person breakdown',{exact:true}).click();
    const rows=await page.locator('#bill-rows').innerText();
    for(const amount of ['$44.34','$69.68','$69.67'])assert.ok(rows.includes(amount),'Receipt allocation '+amount);
@@ -83,6 +84,10 @@ try{
    assert.equal(await page.locator('#bill-result').isVisible(),false,'Mode switch clears stale results');
    await page.getByRole('button',{name:'Calculate split',exact:true}).click();
    assert.equal(await page.locator('#bill-total').innerText(),'$260.00');
+   assert.match(await page.locator('#bill-even').innerText(),/\$65\.00 each.*\$19\.50 more/);
+   await page.locator('[name=drinkers]').fill('4');
+   await page.getByRole('button',{name:'Calculate split'}).click();
+   assert.ok(await page.locator('#bill-even').isHidden());
   }
  }
  // Short phone screens reproduce the actual Reddit feedback. Selection must
