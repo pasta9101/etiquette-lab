@@ -78,9 +78,13 @@ browserElements.get('#other-field').hidden=true;
 const browserRadios=Array.from({length:4},(_,i)=>Object.assign(fakeElement(),{value:String(i)}));
 const browserRequests=[];
 let copiedText='';let mockPosted=false,mockLiked=false;
+const voteScrolls=[];
+let mobileVote=true,reducedVoteMotion=true,submitBounds={top:840,bottom:890};
+browserElements.get('#submit-vote').getBoundingClientRect=()=>submitBounds;
+browserElements.get('#submit-vote').scrollIntoView=options=>voteScrolls.push(options);
 const mockComment={id:'11111111-1111-4111-8111-111111111111',name:'Test reader',body:'<script>alert(1)</script>',createdAt:'2026-12-15 12:00:00',likes:0,liked:false};
 const browserScript=[...pollHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1];
-const browserContext={document:{querySelector:selector=>browserElements.get(selector),querySelectorAll:()=>browserRadios,createElement:fakeElement},navigator:{clipboard:{async writeText(text){copiedText=text}}},location:{href:origin+'/poll/left-lane'},fetch:async(url,init)=>{
+const browserContext={window:{innerHeight:664,matchMedia:query=>({matches:query.includes('reduced-motion')?reducedVoteMotion:mobileVote})},document:{querySelector:selector=>browserElements.get(selector),querySelectorAll:()=>browserRadios,createElement:fakeElement},navigator:{clipboard:{async writeText(text){copiedText=text}}},location:{href:origin+'/poll/left-lane'},fetch:async(url,init)=>{
  browserRequests.push({url,init});
  if(url.startsWith('/api/discussions/')){
   if(url.endsWith('/like')){mockLiked=JSON.parse(init.body).liked;return {ok:true,json:async()=>({likes:mockLiked?1:0,liked:mockLiked})};}
@@ -99,11 +103,22 @@ assert.equal(browserElements.get('#discussion').hidden,true,'Discussion stays hi
 browserRadios[3].checked=true;browserRadios[3].listeners.change();
 assert.equal(browserElements.get('#other-field').hidden,false);
 assert.equal(browserElements.get('#submit-vote').disabled,false);
+assert.equal(voteScrolls.length,0,'Other stays in place for the optional explanation');
+assert.ok(browserElements.get('#status').textContent.includes('Press Submit vote'));
 browserElements.get('#other-text').value='Wait until the lane is safe.';
 assert.equal(browserRequests.length,1,'Selecting an answer does not submit it');
 browserRadios[3].checked=false;browserRadios[0].checked=true;browserRadios[0].listeners.change();
 assert.equal(browserElements.get('#other-field').hidden,true);
 assert.equal(browserElements.get('#other-text').value,'');
+assert.equal(voteScrolls.length,1,'A mobile answer reveals the off-screen Submit');
+assert.equal(voteScrolls[0].block,'nearest');assert.equal(voteScrolls[0].behavior,'instant','Reduced motion is respected');
+reducedVoteMotion=false;browserRadios[0].listeners.change();
+assert.equal(voteScrolls[1].behavior,'smooth');
+submitBounds={top:500,bottom:550};browserRadios[0].listeners.change();
+assert.equal(voteScrolls.length,2,'No scrolling when Submit is already visible');
+mobileVote=false;submitBounds={top:840,bottom:890};browserRadios[0].listeners.change();
+assert.equal(voteScrolls.length,2,'Desktop selection does not scroll');mobileVote=true;
+assert.equal(browserRequests.filter(r=>r.init?.method==='POST').length,0,'Selection and scrolling never submit a vote');
 browserRadios[0].checked=false;browserRadios[3].checked=true;browserRadios[3].listeners.change();
 browserElements.get('#other-text').value='  Wait for a safe gap.  ';
 await browserElements.get('#vote-form').listeners.submit({preventDefault(){}});

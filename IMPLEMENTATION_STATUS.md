@@ -1,6 +1,6 @@
 # Etiquettea request audit
 
-Checked December 15, 2026. Primary site: https://etiquettea.com/
+Initial audit December 15, 2026; current continuation updated December 20, 2026. Primary site: https://etiquettea.com/
 
 | Request | Implemented behavior | Verification or remaining dependency |
 | --- | --- | --- |
@@ -13,11 +13,11 @@ Checked December 15, 2026. Primary site: https://etiquettea.com/
 | Repeat-vote prevention | Required browser identifier cookie and database uniqueness; saved choice cannot be replaced | Cookie-blocked and concurrent duplicate tests pass; cookie deletion, another browser or device can still bypass this browser-level protection |
 | Forum and likes | Optional public nickname/comment, one comment per question/browser; idempotent likes and unlike | Isolated UI/SQL tests; production has no synthetic comments or likes |
 | Sharing and onward discovery | Native share, copy, WhatsApp composer and next question | Shared content excludes private Other/location data |
-| Useful search content | Original guides, category pages, exact-cent bill calculator, RSS | Calculator rounding tests, live routes, RSS XML checks |
+| Poll-focused discovery | Poll/category pages, exact-cent bill calculator, 11-item RSS | December 20 owner change removes guide discovery links; existing guide URLs remain available |
 | Search discovery | Canonical .com URLs, titles/descriptions, robots, sitemap, metadata | Search Console sitemap processed successfully with 26 discovered pages; homepage URL Inspection reports Page is indexed; this does not establish indexing for all 26 URLs |
 | Traffic measurement | Cloudflare Web Analytics enabled; primary host edge injection plus explicit preview-host snippet | Automated host-selection checks and post-deploy single-beacon verification; measurements begin after setup, not retroactively |
 | AdSense submission | Ownership and review request completed previously | Review pending, not approval; no need to repeat the request |
-| Other platform promotion | Three Pinterest Pins recorded; Threads and Reddit drafts prepared | Routine honest promotion is authorized. Current cloud browser is signed out; identify the existing account and check live rules/recent posts after login. See PROMOTION_LEDGER.md. |
+| Other platform promotion | Three Pinterest Pins and two December 20 Reddit posts recorded; Threads prepared | Both Reddit public permalinks rechecked December 20 evening; current cloud sessions are signed out. No new post in this check. See PROMOTION_LEDGER.md. |
 | Continuing work | Existing daily check/improvement automation retained and its handoff updated | Scheduled checks are not continuous 24/7 execution. Report actual results and concrete blockers; never imply work occurred between runs |
 
 ## Baseline interpretation
@@ -26,13 +26,14 @@ At the initial check on December 15, Cloudflare showed 2,038 successful requests
 
 The database check recorded one saved vote, zero public comments and zero likes. Counts are a dated observation, not a live counter. No traffic, income, advertising approval or search ranking is guaranteed.
 
-## Current continuation (December 19, 2026)
+## Current continuation (December 20, 2026)
 
-1. Restore authenticated access in the controllable browser for the existing Threads/Reddit account. Then check the current account, recent own posts and live rules before submitting the prepared homepage campaign. Existing approval covers routine honest posts; do not ask again merely to publish them.
-2. Restore authenticated Cloudflare/Search Console/AdSense access to read visits/page views, search clicks and the actual review/revenue state. No current figures were observed in this session, so old baselines are not reused as current results.
-3. Mobile regression is now complete in an isolated Chromium environment: nine routes fit 390 x 844, homepage Submit is inside the first viewport, fee-mode switching and exact totals pass, and the calculator poll link meets the tested contrast threshold. scripts/test-mobile.mjs blocks external requests and never submits a poll. This resolves the prior mobile blocker; it is emulation, not physical-device testing.
+1. Do not repeat the published Reddit walking invitation or SideProject introduction. Public permalinks are in PROMOTION_LEDGER.md. The SideProject page currently has two visible non-AutoModerator comments, including specific short-phone Submit feedback. Comments are external, unverified feedback; neither a verified visitor count nor a conversion report.
+2. Threads remains unposted. Current controllable-browser Threads, Pinterest, Reddit, Cloudflare, Search Console and AdSense sessions are signed out. Existing authorization covers routine honest posting; current account identity, recent posts and rules must be checked after authentication. Restore the existing analytics/Google accounts to inspect visits/page views, search clicks, review status and income. Missing access is not zero traffic or zero revenue.
+3. The mobile change responds to the actual Submit feedback: after selecting a standard answer on a narrow screen, reveal Submit only if outside the viewport, respecting reduced motion and preserving focus. A selection message explicitly requires Submit. Other stays in place for optional explanation. Auto-submission remains disabled. Additional tests cover 390 x 664 and 320 x 568 beside the existing 390 x 844 checks. Completion and live deployment evidence are recorded in PROMOTION_LEDGER.md.
 
-The new walking guide and exact-cent calculator copy work are detailed in PROMOTION_LEDGER.md. Source edits are made in guides.mjs, worker/index.js and public/js/bill-splitter.js; dist remains generated output.
+December 20 evening public read: walking-side 2, left-lane 2, split-bill 1, other seven questions 0; total five saved responses. These are browser-controlled records, not verified unique people or channel attribution. No production response was added by this run. Current private analytics, native social metrics, AdSense decision and revenue remain unobserved.
+
 
 December 17: Added exact receipt tax/tip entry, stale-result clearing, accessible mode selection and legible article primary links. Updated the dining guide. Current traffic, social and revenue dashboards remain unobserved because the cloud session is signed out. See PROMOTION_LEDGER.md for dated evidence.
 

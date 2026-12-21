@@ -9,7 +9,10 @@ const {chromium}=require('playwright');
 const launch={headless:true};
 if(process.env.ETIQUETTEA_CHROMIUM_MODULE){
  const {default:binary}=await import(process.env.ETIQUETTEA_CHROMIUM_MODULE);
- launch.executablePath=await binary.executablePath();launch.args=binary.args;
+ launch.executablePath=await binary.executablePath();
+ // Some serverless binaries disable web security by default, omitting Origin.
+ // Keep normal browser origin enforcement for the isolated voting test.
+ launch.args=binary.args.filter(arg=>arg!=='--disable-web-security');
 }
 const server=spawn(process.execPath,['scripts/preview.mjs']);
 let browser;
@@ -82,6 +85,38 @@ try{
    assert.equal(await page.locator('#bill-total').innerText(),'$260.00');
   }
  }
+ // Short phone screens reproduce the actual Reddit feedback. Selection must
+ // reveal Submit while keeping an explicit, separate save action.
+ const votePosts=[];
+ page.on('request',request=>{if(request.method()==='POST'&&new URL(request.url()).pathname.startsWith('/api/polls/'))votePosts.push(request.url());});
+ for(const viewport of [{width:390,height:664},{width:320,height:568}]){
+  await page.setViewportSize(viewport);
+  for(const reducedMotion of ['no-preference','reduce']){
+   await page.emulateMedia({reducedMotion});
+   for(const path of ['/','/poll/walking-side']){
+    await page.goto('http://127.0.0.1:4173'+path);await page.waitForLoadState('networkidle');
+    const submit=page.getByRole('button',{name:'Submit vote',exact:true});
+    if(path==='/'){const before=await submit.boundingBox();assert.ok(before.y+before.height>viewport.height,'Reproduce off-screen homepage Submit');}
+    await page.locator('#choices').getByText(path==='/'?'Move right when it is safe':'On the right',{exact:true}).click();
+    await page.waitForFunction(()=>{const r=document.querySelector('#submit-vote').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;});
+    assert.ok(await submit.isEnabled());
+    assert.ok(await page.locator('#status').innerText().then(text=>text.includes('Press Submit vote')));
+    assert.equal(await page.locator('#after-vote').isVisible(),false);
+    assert.equal(await page.locator('#choices input:checked').count(),1);
+    assert.equal(await page.evaluate(()=>document.activeElement?.name),'answer','Selection does not move keyboard focus');
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),viewport.width);
+    assert.equal(votePosts.length,0,'Choosing an answer never saves a vote');
+    console.log('Selection reveals Submit',path,JSON.stringify(viewport),reducedMotion);
+   }
+  }
+ }
+ // Only this separate click saves one vote, exclusively in disposable SQLite.
+ const savedResponse=page.waitForResponse(response=>response.request().method()==='POST'&&new URL(response.url()).pathname.startsWith('/api/polls/'));
+ await page.getByRole('button',{name:'Submit vote',exact:true}).click();
+ const saved=await savedResponse;assert.equal(saved.status(),200,await saved.text());
+ await page.getByRole('button',{name:'Vote recorded',exact:true}).waitFor();
+ assert.equal(votePosts.length,1);
+ assert.ok(await page.locator('#after-vote').isVisible());
  assert.deepEqual(errors,[],'No browser JavaScript errors');
  console.log('PASS: isolated 390x844 rendering, selection, fee mode switching and exact totals. No production requests or submissions.');
 }finally{if(browser)await browser.close();server.kill();}

@@ -98,7 +98,7 @@ const growthCss=`
 .vote>p:first-child{font-size:12px;color:#a5b8ab;margin:0 0 10px}.vote .answer-options{margin:0 0 12px}
 .vote .answer-option{margin:8px 0;padding:12px 13px;font-size:14px;gap:10px}
 .vote .location-picker{margin-top:12px}.vote .location-picker summary{font-size:11px}
-.vote #submit-vote{margin-top:12px;padding:12px 20px;font-size:14px}
+.vote #submit-vote{margin-top:12px;padding:12px 20px;font-size:14px;scroll-margin-block:16px}
 #status:empty,#share-status:empty{display:none}#after-vote h2{font-size:18px;margin:25px 0 10px}
 .share-actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center;border-top:1px solid #2c3d32;margin-top:20px;padding-top:16px}
 .share-actions .secondary{font-size:12px;margin:0;padding:8px 12px}.next-dilemma{font-size:12px;color:#a8e6bd}
@@ -173,7 +173,19 @@ const voteClient=String.raw`(function(){
   submit.disabled=known||busy||loading||!answer;
  }
  countryEl.onchange=()=>{document.querySelector('#state-field').hidden=countryEl.value!=='US';stateEl.value='';};
- radios.forEach(r=>r.addEventListener('change',sync));
+ function answerChanged(){
+  sync();
+  const answer=selected();
+  if(known||busy||loading||!answer)return;
+  statusEl.textContent='Answer selected. Press Submit vote to save it and see results.';
+  // Leave Other's optional explanation in view. Never submit or move focus here.
+  if(!otherField.hidden||!window.matchMedia('(max-width: 760px)').matches)return;
+  const bounds=submit.getBoundingClientRect();
+  if(bounds.bottom>window.innerHeight-16||bounds.top<16){
+   submit.scrollIntoView({block:'nearest',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  }
+ }
+ radios.forEach(r=>r.addEventListener('change',answerChanged));
  function render(d){
   known=!!d.choiceKnown;
   radios.forEach(r=>{r.disabled=known||busy;if(known)r.checked=Number(r.value)===d.choice;});
