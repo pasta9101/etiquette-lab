@@ -61,4 +61,20 @@ Other now reveals its optional private explanation on a narrow screen, states th
 
 Validation: shared build, isolated SQL/client/calculator/SEO tests, full-catalog link-cycle regression, Other navigation and success-only mobile result-scroll tests, and Pages build passed. The optional automated Chromium dependency is unavailable. A native Chrome attempt to reach the loopback preview timed out, so no claim is made that a local mobile browser run completed. No production test vote, comment, like or social post was added. Source deployment and a read-only live selection check follow the feature commit.
 
+
 Live verification of fe78ef2b8c64b1ef9d407b87dbae552c043838b7: Cloudflare Pages and Workers Builds both succeeded. In native Chrome responsive mode at 390 x 664, selecting Other revealed the optional private field and Continue to Submit vote link. That link brought the enabled Submit vote button and explicit save instruction into view; results remained locked. Submit was not clicked in production. Device emulation and DevTools were restored and the temporary test tab was closed. The result-scroll and complete-catalog card behavior passed the isolated emitted-client and route tests; no full saved-vote browser test is claimed. The local preview process was stopped.
+
+
+## December 20: search baseline and a complete question directory
+
+Read the real Search Console property in the local signed-in Chrome session. The Web (text) Performance report, selected 3-month range with available chart dates December 14-18, 2026, showed 0 total clicks, 22 total impressions, CTR 0%, and average position 10.8; the UI said updated 9.5 hours ago. These are Google Search metrics, not site visits or revenue. The query table exposed four rows with one impression each. The page table's top row was the walking guide; page-level counts are not summed into the property-level impression total. The aggregate Page indexing report was stale (last update December 13), so its Indexed 0 is not a current site-wide conclusion. URL Inspection for https://etiquettea.com/poll/left-lane explicitly reported URL is on Google, Page is indexed, HTTPS served, and one valid Breadcrumb item. No repeat indexing request was made.
+
+Added /polls: every current question has a normal, descriptive HTML link, a short scenario and topic. Explore polls in the main navigation and All polls in the footer now open this directory; the homepage also has a concise Browse all questions link. Kept the one featured question, at-most-two popular items, bottom categories and removal of guide discovery. The directory has its own title, description, canonical, breadcrumb and sitemap entry.
+
+Optional text search and topic selection filter the existing cards in the browser only, including combined filters, empty-state guidance, a visible match count, and a Clear filters action that restores every card. Search terms are not added to URLs, storage, analytics events or outgoing requests. Without JavaScript every question remains listed, and nonfunctional filter controls remain hidden. No result counts or respondent claims were invented.
+
+Validation: shared Worker build, isolated SQL/client/calculator/SEO/navigation regressions, new no-JS directory/ten-link/combined-filter/reset/empty/local-only-search checks, module syntax and Pages build passed. Production selection and responsive directory checks follow deployment; no production test vote, comment, like or social post was submitted.
+
+
+
+
