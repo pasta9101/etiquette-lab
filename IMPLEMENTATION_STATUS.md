@@ -41,6 +41,7 @@ December 18: Added a source-linked driving guide for the featured left-lane ques
 
 December 19: Added practical first-step summaries and clean-link sharing to all five guides. Native share, copy, WhatsApp drafts, cancellation and manual fallback are tested. Current cloud sessions remain signed out; no external promotion or authenticated performance result was obtained.
 
+
 ## December 20: readable poll summaries and response snapshots
 
 All ten dedicated /poll/ URLs now render a short editorial summary below the voting form and a collapsed, optional Current response breakdown. Counts and rounded percentages come from the same deduplicated legacy/current vote query as the voting API and are in the initial HTML. Readers and crawlers receive identical content; no vote or JavaScript is required to expand the public breakdown. The default interactive chart and discussion still unlock after a saved vote. The homepage links directly to the featured question summary. Existing guide discovery remains removed.
@@ -50,3 +51,15 @@ The left-lane summary cites Georgia DDS and explicitly distinguishes state-speci
 Validation: shared Worker build, all isolated SQL/client/calculator tests, new real-aggregate/legacy-deduplication/zero/outage/privacy/crawler-parity checks, syntax checks and Cloudflare Pages build passed on Node 24. Browser module dependencies for the optional local Chromium test are unavailable in this Windows workspace, so that suite was not rerun; the already-published mobile answerChanged behavior is unchanged.
 
 Live read before this publication: left-lane counts [2,0,0,0], total 2. Both saved responses chose Move right when it is safe; It depends had 0. These are browser-controlled voluntary responses, not a representative sample. No production vote, comment, like or external reply was submitted. Deployment outcome is verified separately after the source commit.
+
+
+## December 20: continue the voting journey
+
+Fixed the Next question route so it traverses all ten questions before repeating; the prior same-category fallback could trap readers between two questions. After a saved vote, a clear card shows the next question's category and actual title, separate from sharing actions. On narrow screens a successful explicit save reveals the results heading; errors do not trigger a result jump.
+
+Other now reveals its optional private explanation on a narrow screen, states that the field may be blank, and offers a native Continue to Submit vote link. Selection and scrolling never save a vote. Reduced-motion preferences and keyboard focus are preserved. SQL, voting cookies, private data handling, the search-readable aggregate breakdown and poll-focused navigation remain unchanged.
+
+Validation: shared build, isolated SQL/client/calculator/SEO tests, full-catalog link-cycle regression, Other navigation and success-only mobile result-scroll tests, and Pages build passed. The optional automated Chromium dependency is unavailable. A native Chrome attempt to reach the loopback preview timed out, so no claim is made that a local mobile browser run completed. No production test vote, comment, like or social post was added. Source deployment and a read-only live selection check follow the feature commit.
+
+
+

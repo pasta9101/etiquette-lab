@@ -79,9 +79,14 @@ const browserRadios=Array.from({length:4},(_,i)=>Object.assign(fakeElement(),{va
 const browserRequests=[];
 let copiedText='';let mockPosted=false,mockLiked=false;
 const voteScrolls=[];
+const otherScrolls=[],resultScrolls=[];
 let mobileVote=true,reducedVoteMotion=true,submitBounds={top:840,bottom:890};
 browserElements.get('#submit-vote').getBoundingClientRect=()=>submitBounds;
 browserElements.get('#submit-vote').scrollIntoView=options=>voteScrolls.push(options);
+browserElements.get('#other-field').getBoundingClientRect=()=>({top:900,bottom:1120});
+browserElements.get('#other-field').scrollIntoView=options=>otherScrolls.push(options);
+browserElements.get('#after-vote').getBoundingClientRect=()=>({top:900,bottom:1500});
+browserElements.get('#after-vote').scrollIntoView=options=>resultScrolls.push(options);
 const mockComment={id:'11111111-1111-4111-8111-111111111111',name:'Test reader',body:'<script>alert(1)</script>',createdAt:'2026-12-15 12:00:00',likes:0,liked:false};
 const browserScript=[...pollHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1];
 const browserContext={window:{innerHeight:664,matchMedia:query=>({matches:query.includes('reduced-motion')?reducedVoteMotion:mobileVote})},document:{querySelector:selector=>browserElements.get(selector),querySelectorAll:()=>browserRadios,createElement:fakeElement},navigator:{clipboard:{async writeText(text){copiedText=text}}},location:{href:origin+'/poll/left-lane'},fetch:async(url,init)=>{
@@ -103,7 +108,9 @@ assert.equal(browserElements.get('#discussion').hidden,true,'Discussion stays hi
 browserRadios[3].checked=true;browserRadios[3].listeners.change();
 assert.equal(browserElements.get('#other-field').hidden,false);
 assert.equal(browserElements.get('#submit-vote').disabled,false);
-assert.equal(voteScrolls.length,0,'Other stays in place for the optional explanation');
+assert.equal(voteScrolls.length,0,'Other reveals its optional explanation before Submit');
+assert.equal(otherScrolls.length,1,'The off-screen Other explanation is revealed on mobile');
+assert.equal(otherScrolls[0].behavior,'instant','Other respects reduced motion');
 assert.ok(browserElements.get('#status').textContent.includes('Press Submit vote'));
 browserElements.get('#other-text').value='Wait until the lane is safe.';
 assert.equal(browserRequests.length,1,'Selecting an answer does not submit it');
@@ -130,6 +137,9 @@ assert.equal(browserElements.get('#vote-context').hidden,false,'Optional explana
 assert.equal(browserElements.get('#other-field').hidden,true,'Private explanation is cleared after voting');
 assert.equal(browserElements.get('#other-text').value,'');
 await browserElements.get('#share').onclick();
+assert.equal(resultScrolls.length,1,'Only a successful explicit save reveals the results on mobile');
+assert.equal(resultScrolls[0].block,'start');
+assert.equal(resultScrolls[0].behavior,'smooth');
 assert.equal(copiedText,'https://etiquettea.com/poll/left-lane');
 await browserElements.get('#copy-question').onclick();
 assert.ok(copiedText.includes('A. Move right when it is safe\nB. Stay: I am at the speed limit'));
@@ -489,5 +499,26 @@ for(const p of summaryPolls){
  assert.ok(html.includes('rel="canonical" href="'+origin+'/poll/'+p.id+'"'),p.id+' has a dedicated canonical URL');
 }
 console.log('PASS: server-rendered poll summaries, real percentages, legacy deduplication, empty/outage states, private-data isolation and identical crawler/reader content.');
+
+// The next-question route visits the entire catalog before repeating.
+const journeySeen=new Set();
+let journeyId=summaryPolls[0].id;
+for(let i=0;i<summaryPolls.length;i++){
+ assert.ok(!journeySeen.has(journeyId),'No two-question or premature loop');
+ journeySeen.add(journeyId);
+ const html=await(await worker.fetch(req('/poll/'+journeyId),{DB})).text();
+ assert.ok(html.includes('class="other-continue" href="#submit-vote"'),'Other offers an explicit route to Submit');
+ assert.ok(html.includes('You can leave this blank.'),'Other remains optional');
+ const card=html.match(/<a class="next-question" href="\/poll\/([^"]+)">([\s\S]*?)<\/a>/);
+ assert.ok(card,'A named next-question card is present');
+ assert.ok(card[2].includes('<strong>')&&card[2].includes('Choose your answer'),'The card explains its destination and next action');
+ assert.ok(summaryPolls.some(p=>p.id===card[1]),'Next question exists');
+ assert.ok(html.indexOf('id="after-vote" hidden')<html.indexOf('class="next-question"'),'The card is in the post-vote area');
+ journeyId=card[1];
+}
+assert.equal(journeySeen.size,summaryPolls.length);
+assert.equal(journeyId,summaryPolls[0].id,'The complete catalog forms one cycle');
+console.log('PASS: every question is reached before repeating; Other has a visible submission path; mobile successful saves reveal results.');
+
 
 
