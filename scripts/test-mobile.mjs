@@ -27,6 +27,22 @@ try{
  });
  const page=await context.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
+ for(const width of [320,390]){
+  await page.setViewportSize({width,height:844});
+  for(const path of ['/polls','/contact']){
+   await page.goto('http://127.0.0.1:4173'+path+'?other=PRIVATE#PRIVATE');
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   if(path==='/polls'){
+    await page.fill('#poll-search','driving');
+    const links=await page.locator('.directory-send a').evaluateAll(nodes=>nodes.map(n=>n.href));
+    assert.equal(links.length,20);
+    assert.ok(links.every(link=>!decodeURIComponent(link).includes('PRIVATE')&&link.includes('etiquettea.com')));
+    assert.ok(await page.locator('.directory-send:visible').count()<10);
+    assert.ok(await page.locator('.directory-send:visible').count()>0);
+   }else assert.ok((await page.getByText('Email a proposal').getAttribute('href')).startsWith('mailto:'));
+  }
+ }
+ console.log('PASS: private poll invitations and sponsorship inquiry at 320 and 390px');
  for(const path of ['/','/poll/left-lane','/guides/left-lane-at-speed-limit','/poll/walking-side','/guides/walking-etiquette-shared-spaces','/guides/split-the-bill-fairly','/guides/set-a-clear-response-boundary','/guides/ask-before-posting-photos','/tools/split-bill']){
   await page.goto('http://127.0.0.1:4173'+path+(path.startsWith('/guides/')?'?other=PRIVATE_EXPLANATION&country=PRIVATE_LOCATION#private':''));await page.waitForLoadState('networkidle');
   const box=await page.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth}));
