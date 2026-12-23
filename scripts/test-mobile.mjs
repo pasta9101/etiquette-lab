@@ -27,7 +27,17 @@ try{
  });
  const page=await context.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('http://127.0.0.1:4173/?utm_source=pinterest&utm_medium=social&utm_campaign=dinner_cards#dinner-cards');
+ const target=page.locator('#dinner-cards a');
+ const bounds=await target.boundingBox();
+ assert.ok(bounds.y>=0&&bounds.y+bounds.height<844);
+ await target.click();
+ assert.equal(new URL(page.url()).pathname,'/tools/dinner-party-questions');
  await page.goto('http://127.0.0.1:4173/tools/dinner-party-questions?other=SECRET');
+ const save=new URL(await page.getByText('Save on Pinterest').getAttribute('href'));
+ assert.equal(save.searchParams.get('media'),'https://etiquettea.com/images/dinner-cards-pin.png');
+ assert.ok(!save.href.includes('SECRET'));
  await page.setViewportSize({width:320,height:568});
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  const drawn=new Set();
