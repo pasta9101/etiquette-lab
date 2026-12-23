@@ -36,18 +36,20 @@ export const guides = [
   },
   {
     id: 'walking-etiquette-shared-spaces',
-    updated: 'Dec 19, 2026',
-    takeaway: 'Follow posted directions, keep a predictable path, and make room where it is safe. In a narrow gap, waiting can be more useful than insisting on a preferred side.',
+    updated: 'Dec 22, 2026',
+    takeaway: 'If two people walking toward you fill the hallway, try “Excuse me, could we share the path?” If you are the pair, fall in behind your friend before the gap closes.',
     published: 'Dec 16, 2026',
     category: 'Public spaces',
-    title: 'Walking etiquette: sharing sidewalks, hallways, and subway stations',
-    deck: 'How to choose a path, pass someone, and make room at doorways without treating a preferred side as a universal rule.',
+    title: 'Walking etiquette: which side of the sidewalk or hallway?',
+    deck: 'On an unmarked U.S. sidewalk or hallway with room for two, try keeping right. Follow signs and the local flow first. In a tight gap, let one person through at a time.',
     pollIds: ['walking-side'],
-    body: `<p>You and a stranger approach each other in a hallway. You both move to the same side, then both switch back. On a wide sidewalk it might be a momentary mix-up. At a narrow doorway, the more useful question is who has room to wait.</p>
-<p>A left-or-right preference does not resolve every shared-space problem. Our editorial approach is to look for directions first, leave room for other people, and make a small, predictable adjustment. This guide covers pedestrian spaces; it does not tell you where to walk on a road without a sidewalk.</p>
-<h2>Which side should you walk on?</h2>
-<p>Use posted arrows and staff instructions where they apply. If there are no directions, notice the path people are already using and choose one you can keep without obstructing someone. Do not assume that everyone shares the habit you learned at home.</p>
-<p>Keeping to one side can leave a route for passing in a broad corridor. A narrow aisle may instead require one person to wait. A poll about preferred sides cannot establish a rule for every building, city, or transit system.</p>
+    body: `<h2>Should both people move to the right?</h2>
+<p>Picture a hallway wide enough for two people. You and a stranger are facing each other. Your right is their left, so if you each move to your own right, you have separate paths. This is a starting suggestion for a quiet, unmarked space. If the crowd is already keeping left, stay with that flow instead of cutting across it.</p>
+<h2>How do you share a walkway without making it awkward?</h2>
+<p><strong>Walking beside a friend?</strong> Say “I’ll drop back for a second.” Move behind your friend, then return alongside once you have passed. A pair can make room without asking the person coming toward them to squeeze past.</p>
+<p><strong>Facing someone at a narrow doorway?</strong> If you have room to wait, step clear of the opening and say “Go ahead.” If the other person is already waiting for you, a quick “Thanks” keeps you both moving.</p>
+<p><strong>Approaching a group from behind?</strong> “Excuse me, could I pass when there’s room?” leaves the group time to make space. Wait for a clear opening before moving past.</p>
+<p>This advice concerns pedestrian spaces. It does not address walking on roads without sidewalks.</p>
 <h2>Match the adjustment to the space</h2>
 <div class="table-scroll"><table><thead><tr><th>Place</th><th>A practical adjustment</th><th>What to avoid</th></tr></thead><tbody>
 <tr><td>Wide sidewalk</td><td>Walk closer together when your group meets oncoming people.</td><td>Expecting one person to step off the sidewalk so your group can stay abreast.</td></tr>

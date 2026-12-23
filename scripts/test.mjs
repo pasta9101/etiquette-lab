@@ -426,7 +426,8 @@ const {guides:sharingGuides}=await import('../guides.mjs');
 for(const g of sharingGuides){
  const html=await(await worker.fetch(req('/guides/'+g.id),{DB})).text();
  assert.ok(html.includes('A practical first step')&&html.includes(g.takeaway));
- assert.ok(html.includes('Updated Dec 19, 2026'));
+ assert.ok(html.includes('Updated '+g.updated));
+ if(g.id==='walking-etiquette-shared-spaces')assert.ok(html.includes('which side of the sidewalk or hallway?')&&html.includes('could we share the path?'));
  assert.ok(html.includes('data-guide-url="https://etiquettea.com/guides/'+g.id+'"'));
  assert.ok(html.includes('/js/guide-sharing.js?v=20261219-2'));
  const whatsapp=html.match(/href="(https:\/\/wa.me\/\?text=[^"]+)"/)[1].replaceAll('&amp;','&');
