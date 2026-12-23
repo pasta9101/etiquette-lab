@@ -29,7 +29,7 @@ const directoryCss=`
 .directory-controls select:focus-visible{outline:3px solid #b8f58b;outline-offset:3px}
 .directory-list{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:0;margin:18px 0}
 .directory-list>li{min-width:0;display:flex;flex-direction:column}
-.directory-send{display:flex;flex-wrap:wrap;gap:0 16px;align-items:center;padding:0 14px;font-size:14px;background:#101d16;border-radius:0 0 10px 10px;color:#bfcec4}
+.poll-detail .directory-send{margin-top:16px;border-radius:10px;padding-block:6px}.directory-send{display:flex;flex-wrap:wrap;gap:0 16px;align-items:center;padding:0 14px;font-size:14px;background:#101d16;border-radius:0 0 10px 10px;color:#bfcec4}
 .directory-send a{display:inline-flex;align-items:center;min-height:46px;color:#b9f0ce;text-decoration:underline}
 .directory-list>li .directory-card{height:auto;flex:1;border-radius:10px 10px 0 0}
 .directory-card{display:flex;flex-direction:column;height:100%;padding:20px;border:1px solid #2b4031;border-radius:10px;background:#0d1710;overflow-wrap:anywhere}
@@ -353,6 +353,24 @@ async function pollTotals(env,p){
  const counts=answerOptions(p).map((_,i)=>Number(rows.results.find(r=>Number(r.choice)===i)?.n||0));
  return {counts,total:counts.reduce((a,b)=>a+b,0)};
 }
+// Public examples stay separate from votes, comments and private explanations.
+const practicalExamples={
+ 'walking-side':['Which side of the sidewalk should you walk on?', 'On a busy sidewalk, look for signs and watch how people are moving. If two of you are walking abreast and someone needs room, try “Let’s go single file until we’re past the crowd.” In a station, leave a clear path for people getting off before you step on.'],
+ 'split-bill':['How to ask for a separate drinks tab', 'Before anyone orders a second round, try “Can we split the food evenly and put drinks on the tabs of the people who ordered them?” If one friend had a soda and another had three cocktails, use individual drink prices instead of dividing the bar tab equally.'],
+ 'late-friend':['What to text when the restaurant needs your table', '“They can seat us now, but they can’t hold the table. We’ll go in and order appetizers. Should we save you a seat?” If the restaurant requires the whole party, ask the host what happens if you change the head count first.'],
+ 'after-hours':['How to reply to a late work message', 'If a reply helps you set a boundary, try “I’ll look at this tomorrow morning and get back to you by noon.” If you’re the one sending the request, schedule it for the next workday or give a clear deadline so the recipient can tell it can wait.'],
+ 'speakerphone':['How to ask someone to turn off speakerphone', '“Excuse me, I can hear both sides of the call. Would you mind switching to the earpiece?” If the person needs the speaker to hear, a quieter seat may work better. You can ask staff about moving without asking the caller to explain.'],
+ 'group-photo':['How to ask before posting a group photo', 'Send the exact photo privately and name the audience. “Is everyone OK with this going on my public profile without tags? I can keep it in this chat instead.” If someone hasn’t answered, wait or choose a picture without them. Ask separately before adding names or a location.'],
+ 'wedding-invite':['How to decline a wedding invitation warmly', '“Thank you for including me. I’m sorry I can’t make the trip, but I’m so happy for you both.” Use the RSVP method on the invitation so the couple has your answer for the head count. A warm note can follow separately.'],
+ 'reclining-seat':['What to say before reclining an airplane seat', '“I’m about to lean back a little. Do you need a moment to move your laptop?” Pause for an answer. If a meal has just arrived, you could agree to wait until the trays are cleared.'],
+ 'read-receipt':['How to follow up on an unanswered invitation', '“I’m confirming dinner tomorrow at noon. Should I include you? If I don’t hear back by then, I’ll book for the people who confirmed.” This gives your friend a deadline and an easy way to decline without having to explain the read receipt.']
+};
+function practicalExample(id){
+ const example=practicalExamples[id];
+ if(!example)return '';
+ const tool=id==='split-bill'?'<p><a href="/tools/split-bill">Compare equal shares with a separate drinks split</a></p>':'';
+ return '<h2>'+esc(example[0])+'</h2><p>'+esc(example[1])+'</p>'+tool;
+}
 function publicPollSummary(p,totals){
  const summary=p.id==='left-lane'
   ?'Driving at the speed limit and using the passing lane are separate questions. After passing, move right when it is safe and lawful; do not speed up or make a pressured lane change. Signs, traffic, hazards, and left exits can change the situation. Check the lane-use rules where you are driving.'
@@ -363,12 +381,12 @@ function publicPollSummary(p,totals){
   :totals.total===0
    ?'<p>No responses yet. Choose an answer above to start the conversation.</p>'
    :'<p><strong>'+totals.total+' response'+(totals.total===1?'':'s')+'</strong> · voluntary, nonrepresentative sample.</p><ul>'+answerOptions(p).map((label,i)=>'<li><span>'+esc(label)+'</span>: <strong>'+Math.round(totals.counts[i]/totals.total*100)+'%</strong> ('+totals.counts[i]+' vote'+(totals.counts[i]===1?'':'s')+')</li>').join('')+'</ul><p class="muted">Snapshot from when this page loaded. Reload for the latest counts. Percentages are rounded and may not add to 100%.</p>';
- return '<section class="poll-summary" aria-labelledby="poll-summary-title"><h2 id="poll-summary-title">About this dilemma</h2><p>'+esc(summary)+'</p>'+guidance+'<details id="public-results" class="public-results"><summary>Current response breakdown (optional)</summary><p class="muted">Choose your answer first if you prefer not to see other responses before voting.</p>'+breakdown+'<p><a href="/methodology">How responses are counted</a></p></details></section>';
+ return '<section class="poll-summary" aria-labelledby="poll-summary-title"><h2 id="poll-summary-title">About this dilemma</h2><p>'+esc(summary)+'</p>'+guidance+practicalExample(p.id)+'<details id="public-results" class="public-results"><summary>Current response breakdown (optional)</summary><p class="muted">Choose your answer first if you prefer not to see other responses before voting.</p>'+breakdown+'<p><a href="/methodology">How responses are counted</a></p></details></section>';
 }
 async function detail(p,env){
  let totals=null;
  try{totals=await pollTotals(env,p);}catch{/* Keep the question readable during a database outage. */}
- return `<article class="article poll-detail">${breadcrumbs('/poll/'+p.id,p.title)}<p class="tag">${esc(p.category)} &middot; Etiquette poll</p><h1>${esc(p.title)}</h1><p class="question-setup">${esc(shortScenario[p.id])}</p>${votePanel(p)}${publicPollSummary(p,totals)}${pollContext(p)}${communityPanel()}</article>${pollScript(p)}`;
+ return `<article class="article poll-detail">${breadcrumbs('/poll/'+p.id,p.title)}<p class="tag">${esc(p.category)} &middot; Etiquette poll</p><h1>${esc(p.title)}</h1><p class="question-setup">${esc(shortScenario[p.id])}</p>${votePanel(p)}${inviteFriends(p)}${publicPollSummary(p,totals)}${pollContext(p)}${communityPanel()}</article>${pollScript(p)}`;
 }
 const contact='<a href="mailto:pasta9101@yahoo.com">pasta9101@yahoo.com</a>';
 const pages={
