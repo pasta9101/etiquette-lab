@@ -15,7 +15,7 @@ assert.deepEqual({...sqlite.prepare("SELECT country,region FROM votes WHERE poll
 const DB={prepare(sql){let args=[];const statement=sqlite.prepare(sql);return {bind(...a){args=a;return this},async run(){return statement.run(...args)},async all(){return {results:statement.all(...args)}},async first(){return statement.get(...args)||null}}}};
 const origin='https://example.test';
 const req=(path,init={})=>new Request(origin+path,init);
-const contentPaths=['/guides/left-lane-at-speed-limit','/guides/walking-etiquette-shared-spaces','/poll/walking-side','/','/about','/privacy','/contact','/methodology','/terms','/poll/split-bill','/poll/read-receipt','/poll/left-lane','/category/driving','/category/dining','/category/friendship','/category/work','/category/public-spaces','/category/digital-life','/tools/split-bill','/guides','/guides/split-the-bill-fairly','/guides/set-a-clear-response-boundary','/guides/ask-before-posting-photos'];
+const contentPaths=['/tools/dinner-party-questions','/guides/left-lane-at-speed-limit','/guides/walking-etiquette-shared-spaces','/poll/walking-side','/','/about','/privacy','/contact','/methodology','/terms','/poll/split-bill','/poll/read-receipt','/poll/left-lane','/category/driving','/category/dining','/category/friendship','/category/work','/category/public-spaces','/category/digital-life','/tools/split-bill','/guides','/guides/split-the-bill-fairly','/guides/set-a-clear-response-boundary','/guides/ask-before-posting-photos'];
 const links=new Set();
 for(const path of contentPaths){const r=await worker.fetch(req(path),{DB});assert.equal(r.status,200,path);const html=await r.text();assert.ok(!/[가-힣]/.test(html),path+' is English');for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Script(m[1]);for(const m of html.matchAll(/href="(\/[^"\s]*)"/g))links.add(m[1].split('#')[0]);}
 const ASSETS={async fetch(request){try{const bytes=await readFile('public'+new URL(request.url).pathname);return new Response(bytes,{headers:{'Content-Type':'image/png'}});}catch{return new Response('Not found',{status:404});}}};
@@ -286,7 +286,8 @@ for(const path of contentPaths.filter(p=>!p.startsWith('/guides'))){
 }
 const feedResponse=await worker.fetch(req('/feed.xml'),{DB});
 assert.equal(feedResponse.status,200);assert.ok(feedResponse.headers.get('content-type').includes('application/rss+xml'));
-const feed=await feedResponse.text();assert.equal((feed.match(/<item>/g)||[]).length,11);
+const feed=await feedResponse.text();assert.equal((feed.match(/<item>/g)||[]).length,12);
+for(const html of [feed,sitemap,home])assert.ok(html.includes("/tools/dinner-party-questions"));
 assert.ok(feed.includes('/tools/split-bill'));assert.ok(!feed.includes('Local test only'));
 let scriptAsset;const scriptResponse=await worker.fetch(req('/js/bill-splitter.js'),{ASSETS:{fetch(request){scriptAsset=request.url;return new Response('module',{headers:{'Content-Type':'application/javascript'}})}}});
 assert.equal(scriptResponse.status,200);assert.equal(scriptAsset,origin+'/js/bill-splitter.js');

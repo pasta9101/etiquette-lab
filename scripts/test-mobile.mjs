@@ -27,6 +27,23 @@ try{
  });
  const page=await context.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('http://127.0.0.1:4173/tools/dinner-party-questions?other=SECRET');
+ await page.setViewportSize({width:320,height:568});
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ const drawn=new Set();
+ for(let i=0;i<12;i++){
+  await page.click('#draw-card');
+  drawn.add(await page.locator('.deck-card:visible h2').innerText());
+ }
+ assert.equal(drawn.size,12);
+ assert.ok(!(await page.locator('a[href^="https://wa.me"]').getAttribute('href')).includes('SECRET'));
+ await page.emulateMedia({media:'print'});
+ assert.equal(await page.locator('.deck-card:visible').count(),12);
+ if(process.env.DECK_PROOF)await page.pdf({path:process.env.DECK_PROOF,preferCSSPageSize:true});
+ await page.emulateMedia({media:'screen'});
+ await page.click('#all-cards');
+ assert.equal(await page.locator('.deck-card:visible').count(),12);
+ console.log('PASS: 12 distinct draws, clean share and all cards printable');
  for(const width of [320,390]){
   await page.setViewportSize({width,height:844});
   for(const path of ['/polls','/contact']){
