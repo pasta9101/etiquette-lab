@@ -36,17 +36,32 @@ export const guides = [
   },
   {
     id: 'walking-etiquette-shared-spaces',
-    updated: 'Dec 22, 2026',
-    takeaway: 'If two people walking toward you fill the hallway, try “Excuse me, could we share the path?” If you are the pair, fall in behind your friend before the gap closes.',
+    updated: 'Dec 23, 2026',
+    takeaway: 'If you’re the pair, say “I’ll drop back.” If you’re alone and the pair hasn’t noticed you, try “Excuse me, could we share the path?”',
     published: 'Dec 16, 2026',
     category: 'Public spaces',
-    title: 'Walking etiquette: which side of the sidewalk or hallway?',
-    deck: 'On an unmarked U.S. sidewalk or hallway with room for two, try keeping right. Follow signs and the local flow first. In a tight gap, let one person through at a time.',
+    title: 'Walking etiquette: Who moves when two people walk side by side?',
+    deck: 'On a sidewalk or hallway wide enough for two, the pair can walk single file to let one person pass. Here’s how to make room and what to say if neither side moves.',
     pollIds: ['walking-side'],
-    body: `<h2>Should both people move to the right?</h2>
-<p>Picture a hallway wide enough for two people. You and a stranger are facing each other. Your right is their left, so if you each move to your own right, you have separate paths. This is a starting suggestion for a quiet, unmarked space. If the crowd is already keeping left, stay with that flow instead of cutting across it.</p>
-<h2>How do you share a walkway without making it awkward?</h2>
-<p><strong>Walking beside a friend?</strong> Say “I’ll drop back for a second.” Move behind your friend, then return alongside once you have passed. A pair can make room without asking the person coming toward them to squeeze past.</p>
+    body: `<h2>Two friends meet one walker. Who steps back?</h2>
+<p>If you’re the friend closest to the center, slow down a little and fall in behind your companion. Do it while there’s still a gap. You can pick up the conversation side by side once everyone has passed.</p>
+<figure style="margin:1em 0">
+<svg viewBox="0 0 340 184" role="img" aria-label="Overhead diagram. Two friends walking up side by side move into single file on their right. A person coming down can pass on the left of the diagram." style="display:block;width:100%;max-width:520px;margin:auto" xmlns="http://www.w3.org/2000/svg">
+<rect width="340" height="184" fill="#101d1d" rx="14"/>
+<g font-family="Arial,sans-serif" font-size="14" text-anchor="middle" fill="#fff" font-weight="bold"><text x="81" y="23">Side by side</text><text x="259" y="23">Single file</text></g>
+<path stroke="#537070" stroke-width="2" d="M22 36v135M140 36v135M200 36v135M318 36v135"/>
+<path stroke="#9fb8b5" stroke-width="3" fill="none" d="M154 103h30m-10-10 10 10-10 10"/>
+<g fill="#ffdb99"><circle cx="54" cy="57" r="16"/><circle cx="232" cy="96" r="16"/></g>
+<g fill="#70f3c1"><circle cx="54" cy="138" r="16"/><circle cx="108" cy="138" r="16"/><circle cx="286" cy="146" r="16"/><circle cx="286" cy="91" r="16"/></g>
+<path fill="none" stroke="#101d1d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M54 49v16m-6-6 6 6 6-6M232 88v16m-6-6 6 6 6-6M54 146v-16m-6 6 6-6 6 6M108 146v-16m-6 6 6-6 6 6M286 154v-16m-6 6 6-6 6 6M286 99V83m-6 6 6-6 6 6"/>
+</svg>
+<figcaption>Seen from above, the two friends (↑) use one side so the person coming toward them (↓) has room to pass.</figcaption>
+</figure>
+<p><strong>What if the pair needs to stay together?</strong> A companion may be guiding someone. If you’re near a wider spot, wait there and let them come through. You can offer “I’ll wait here” without asking anyone to explain.</p>
+<h2>Walking alone: which side of the sidewalk or hallway?</h2>
+<p>On an unmarked U.S. path with room for two, try keeping to your own right. Facing each other, your right and the other walker’s right are opposite sides. Follow signs and the flow around you first.</p>
+<p><a href="/poll/walking-side">Which side do you usually take? Vote and compare answers →</a></p>
+<h2>What do you say in a tight space?</h2>
 <p><strong>Facing someone at a narrow doorway?</strong> If you have room to wait, step clear of the opening and say “Go ahead.” If the other person is already waiting for you, a quick “Thanks” keeps you both moving.</p>
 <p><strong>Approaching a group from behind?</strong> “Excuse me, could I pass when there’s room?” leaves the group time to make space. Wait for a clear opening before moving past.</p>
 <p>This advice concerns pedestrian spaces. It does not address walking on roads without sidewalks.</p>
