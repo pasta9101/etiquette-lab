@@ -91,10 +91,10 @@ export const guides = [
   {
     id: 'split-the-bill-fairly',
     takeaway: 'Before ordering, agree who shares the food and drinks and how to allocate tax and tip. At payment, check the receipt and assign every cent.',
-    updated: 'Dec 19, 2026',
+    updated: 'Dec 23, 2026',
     category: 'Dining',
     title: 'How to split a dinner bill fairly when friends order differently',
-    deck: 'Three ways to split a group bill, a worked example, and words for raising the question without making it personal.',
+    deck: 'Split dinner when some friends skip drinks, one person paid a reservation deposit, or the group wants to treat the birthday guest.',
     pollIds: ['split-bill'],
     body: `<p>Four friends finish dinner. One reaches for a calculator. Another says, “Let’s just split it evenly.” The disagreement is not necessarily about arithmetic. They may be answering different questions: What is quickest? What matches what each person ordered? What did everyone believe they had agreed to?</p>
 <p>Our editorial approach is to choose a method people can understand and freely accept. Equal splitting is one possible agreement. Paying for individual orders is another. Neither method proves that a friend is generous or difficult.</p>
@@ -108,11 +108,23 @@ export const guides = [
 <p>Imagine $140 of food shared equally and $60 of drinks shared equally by three people. For illustration only, assume a 10% tax on the full $200 subtotal and a voluntary tip equal to 20% of the pre-tax subtotal. Those assumptions are an arithmetic example, not a statement of local tax rules or a required tipping rate.</p>
 <div class="table-scroll"><table><thead><tr><th>Cost</th><th>Nondrinker</th><th>Each of three drinkers</th></tr></thead><tbody><tr><td>Food</td><td>$35.00</td><td>$35.00</td></tr><tr><td>Drinks</td><td>$0.00</td><td>$20.00</td></tr><tr><td>Illustrative tax</td><td>$3.50</td><td>$5.50</td></tr><tr><td>Illustrative tip</td><td>$7.00</td><td>$11.00</td></tr><tr><td><strong>Total</strong></td><td><strong>$45.50</strong></td><td><strong>$71.50</strong></td></tr></tbody></table></div>
 <p>The totals add to $260: $45.50 + three payments of $71.50. An equal split would instead be $65 per person. The difference for the nondrinker is $19.50. Naming the difference makes the choice concrete without deciding what every group must do.</p>
+<p><a href="/tools/split-bill">Try this four-person example in the bill splitter</a> and change the food or drink totals to match your table.</p>
+<h2 id="reservation-deposit">How do you split dinner when one person paid a deposit?</h2>
+<p>Check whether the restaurant applied the deposit to the check. If it did, work out everyone’s share of the full cost first. Then subtract the credit from the share of the person who paid it. Splitting only the remaining balance would spread that person’s payment across the table.</p>
+<p>Suppose the friend who skipped drinks put down $40 for the reservation and the restaurant credited all of it toward the $260 dinner above. The restaurant still needs $220.</p>
+<ul><li>The friend who booked owes $45.50 in total. After the $40 credit, they pay <strong>$5.50</strong> at dinner.</li>
+<li>The three friends who ordered drinks still pay <strong>$71.50 each</strong>. Their $214.50 plus $5.50 covers the $220 balance.</li></ul>
+<p>If that same friend prepaid $60, they have already covered $14.50 more than their share. The other three can put $200 toward the restaurant balance and reimburse their friend $14.50 between them. The calculator works out shares before prepayments. Make this adjustment separately.</p>
+<blockquote>“The restaurant already took my deposit off the check. I’ll send the full breakdown so you can see what’s been paid.”</blockquote>
+<h2 id="birthday-dinner">Should everyone pay for the birthday guest?</h2>
+<p>Ask privately before booking so friends can opt in without discussing their budgets in front of the guest. Be specific about whether the offer covers a meal, drinks, or just dessert.</p>
+<blockquote>“I’d like to cover Sam’s dinner. Would you like to chip in up to $15? I’ll take care of the rest.”</blockquote>
+<p>Suppose Sam’s share comes to $52 including tax and tip. If two friends each offer $15, the organizer who offered to cover the rest adds $22 to their own payment. Remove Sam’s $52 from the amounts still due before adding those contributions. The dinner total stays the same.</p>
 <h2>If nobody discussed it beforehand</h2>
 <p>Offer a method before criticizing someone’s spending. “Could we separate the cocktails and split the shared food?” is a practical proposal. “You always take advantage” turns a calculation into an accusation about the relationship.</p>
 <p>If someone volunteers to cover a small mismatch, thank them and settle how to handle the next outing. A voluntary favor should not quietly become an obligation. If there is a service charge, discount, deposit, or a host’s contribution, check the actual bill before applying an example from this page.</p>
 <h2>Check the receipt before you calculate</h2>
-<ol><li><strong>Settle the shared subtotal.</strong> Identify the food everyone shared and which drinks belong to the smaller group. Apply discounts or deposits before comparing what remains to pay. If people ordered different individual meals, add those orders separately; the shared-food calculator does not itemize them.</li>
+<ol><li><strong>Settle the shared subtotal.</strong> Identify the food everyone shared and which drinks belong to the smaller group. Use the discounted prices on the receipt. Track any deposit credited to the check as money someone already paid. If people ordered different individual meals, add those orders separately; the shared-food calculator does not itemize them.</li>
 <li><strong>Read the actual tax and service-charge lines.</strong> Ask the restaurant what an unfamiliar charge covers and whether a gratuity is already included before deciding on an additional tip. Do not automatically add the example’s 20% to every receipt.</li>
 <li><strong>Compare the final totals.</strong> Percentage mode assumes one tax rate for both food and drinks and a tip on the pre-tax subtotal. Exact amounts mode accepts the tax and tip totals instead. If the receipt uses different tax bases or includes extra fees, agree on how to allocate them. Do not force the receipt to fit the example.</li>
 <li><strong>Assign every cent.</strong> When division leaves an extra cent, agree who pays it. A range such as $12.34–$12.35 per person needs an individual breakdown so the payments still add up.</li></ol>
